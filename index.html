@@ -36,7 +36,7 @@ body{
 }
 textarea,input{-webkit-user-select:text;user-select:text}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:100vw}
-#scroller{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 0 14px}
+#scroller{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 0 calc(var(--tabs-h,120px) + 14px)}
 #scroller::-webkit-scrollbar{display:none}
 body::before{
   content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.7;
@@ -304,7 +304,7 @@ table.ptable{width:100%;border-collapse:collapse;background:#fff;color:#222;bord
 footer{text-align:center;color:var(--muted);font-size:.78rem;padding:10px 16px 20px;line-height:1.5}
 
 /* Nav */
-#tabs{flex:none;z-index:30;display:flex;gap:4px;background:rgba(20,16,52,.97);border:0;border-top:1px solid var(--line);border-radius:0;padding:6px 8px max(6px,calc(env(safe-area-inset-bottom) - var(--gap-b,0px)));box-shadow:0 -6px 24px rgba(0,0,0,.25);width:100%;margin:0}
+#tabs{z-index:30;display:flex;gap:4px;background:#141034;border-top:1px solid var(--line);padding:6px 8px max(10px,env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,0,0,.25)}
 #tabs button{flex:1;border:0;background:none;border-radius:16px;padding:7px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--muted);font-weight:800;font-size:.72rem}
 #tabs button .ti{font-size:2.1rem;line-height:1.1}
 #tabs button.on{color:var(--ink)}
@@ -313,6 +313,7 @@ footer{text-align:center;color:var(--muted);font-size:.78rem;padding:10px 16px 2
 #updateBar{flex:none;display:none;align-items:center;gap:10px;margin:0 auto 4px;width:min(460px,calc(100% - 24px));background:linear-gradient(90deg,#3b2f86,#5a3fb5);border:1px solid #ffc83d88;border-radius:16px;padding:8px 10px 8px 14px;font-weight:800;font-size:.88rem;animation:fadein .4s}
 #updateBar.show{display:flex}
 #updateBar span{flex:1}
+#updateBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabs-h,120px) + 6px);margin:0;z-index:31}
 .ver{font-family:'Fredoka';color:var(--gold)}
 .news{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:8px}
 .news li{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border-radius:14px;padding:10px 12px;font-size:.92rem;line-height:1.4}
@@ -457,7 +458,7 @@ input[type=text]:focus{border-color:var(--gold)}
 @keyframes strike{to{background-size:100% 2px}}
 @keyframes rwPop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
 /* Navegación */
-#tabs{position:relative}
+#tabs{position:fixed;left:0;right:0;bottom:0;margin:0;width:100%}
 .tab-pill{position:absolute;top:6px;height:0;left:0;width:0;border-radius:16px;background:linear-gradient(160deg,#4a3d9c,var(--panel3));box-shadow:0 4px 14px rgba(0,0,0,.3);transition:transform .45s cubic-bezier(.3,1.35,.5,1),width .45s cubic-bezier(.3,1.35,.5,1);z-index:0;pointer-events:none}
 #tabs button{position:relative;z-index:1}
 .ti{display:block}
@@ -571,8 +572,10 @@ input[type=text]:focus{border-color:var(--gold)}
 "use strict";
 /* ============ Datos base ============ */
 const KEY = 'mundoInterior.v1';
-const APP_VERSION = '1.5.8';   // súbela junto con VERSION en sw.js
+const APP_VERSION = '1.5.9';   // súbela junto con VERSION en sw.js
 const CHANGELOG = [
+  {v:'1.5.9', date:'22 dic 2026', items:[
+    ['📱','Barra de abajo fija al borde','La barra queda anclada al fondo de la pantalla, como en Vida RPG.']]},
   {v:'1.5.8', date:'22 dic 2026', items:[
     ['📱','Barra de abajo hasta el borde','La barra tiene el mismo color que el fondo y se une con el borde inferior del iPhone, como al principio.']]},
   {v:'1.5.7', date:'22 dic 2026', items:[
@@ -918,15 +921,14 @@ function fixViewport(){
   // aunque la ventana de la app sea más baja, y entonces la barra de abajo queda cortada).
   const h=Math.round(window.visualViewport?Math.min(innerHeight,visualViewport.height):innerHeight);
   if(h>200){
-    // iOS deja una franja debajo de la app (color del fondo): la barra es de ese mismo color y ya no necesita
-    // su propio espacio para la barrita de inicio, porque la franja lo cubre.
-    document.documentElement.style.setProperty('--gap-b',Math.max(0,Math.min(80,(screen.height||innerHeight)-innerHeight))+'px');
   }
 }
 const fixSoon=()=>{ fixViewport(); setTimeout(fixViewport,150); setTimeout(fixViewport,500); };
 ['resize','orientationchange','pageshow','focus','afterprint'].forEach(t=>addEventListener(t,fixSoon));
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) fixSoon(); });
 document.addEventListener('focusout',()=>setTimeout(fixSoon,60));
+// Altura real de la barra de abajo: el contenido y el aviso la usan para no quedar tapados
+if(window.ResizeObserver) new ResizeObserver(()=>document.documentElement.style.setProperty('--tabs-h',$('#tabs').offsetHeight+'px')).observe($('#tabs'));
 if(window.visualViewport){
   visualViewport.addEventListener('resize',fixSoon);
   visualViewport.addEventListener('scroll',()=>{ const a=document.activeElement; if(!(a&&a.matches&&a.matches('textarea,input'))) fixSoon(); });
