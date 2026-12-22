@@ -2,7 +2,14 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mundo Interior">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Mundo Interior · Diario emocional RPG</title>
 <meta name="description" content="Registra tus emociones cada día, escribe tu diario emocional y sube de nivel.">
 <meta name="theme-color" content="#141034">
@@ -18,12 +25,18 @@
   --r:22px;
 }
 *{box-sizing:border-box}
-html,body{margin:0}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg)}
+/* Reglas de "pantalla de app": sin zoom de pellizco ni doble toque, sin rebote, sin seleccionar texto */
+*{touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent}
 body{
   font-family:'Nunito',system-ui,sans-serif;color:var(--ink);
   background:radial-gradient(1100px 520px at 50% -180px,#3d2c93 0%,transparent 70%),var(--bg);
-  min-height:100vh;padding-bottom:110px;-webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;
 }
+textarea,input{-webkit-user-select:text;user-select:text}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:100vw}
+#scroller{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 0 14px}
+#scroller::-webkit-scrollbar{display:none}
 body::before{
   content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.7;
   background-image:
@@ -43,7 +56,7 @@ button{font:inherit;color:inherit}
 .wrap{max-width:780px;margin:0 auto;padding:0 16px}
 
 /* HUD */
-#hud{position:sticky;top:0;z-index:20;background:rgba(20,16,52,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+#hud{flex:none;z-index:20;padding-top:env(safe-area-inset-top);background:rgba(20,16,52,.92);border-bottom:1px solid var(--line)}
 .hud{display:flex;align-items:center;gap:12px;padding:10px 16px;max-width:780px;margin:0 auto}
 .avatar{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:linear-gradient(140deg,#ffd23f,#f0484e 40%,#a066f0 70%,#4ea8f5);padding:3px;flex:none}
 .avatar span{width:100%;height:100%;display:grid;place-items:center;border-radius:13px;background:var(--panel)}
@@ -77,7 +90,7 @@ button{font:inherit;color:inherit}
 /* Emotion characters */
 .emo-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 @media (max-width:620px){.emo-grid{grid-template-columns:repeat(3,1fr)}}
-.emo{position:relative;background:var(--panel2);border:2px solid transparent;border-radius:20px;padding:12px 6px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform .15s,border-color .25s,box-shadow .25s,background .25s;touch-action:manipulation}
+.emo{position:relative;background:var(--panel2);border:2px solid transparent;border-radius:20px;padding:12px 6px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform .15s,border-color .25s,box-shadow .25s,background .25s}
 .emo:hover{transform:translateY(-2px)}
 .emo:active{transform:scale(.95)}
 .emo .emo-char{width:80px;height:80px}
@@ -206,14 +219,25 @@ table.ptable{width:100%;border-collapse:collapse;min-width:520px;background:#fff
 footer{text-align:center;color:var(--muted);font-size:.78rem;padding:10px 16px 20px;line-height:1.5}
 
 /* Nav */
-#tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:30;display:flex;gap:4px;background:rgba(33,26,82,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:22px;padding:6px;box-shadow:0 10px 40px rgba(0,0,0,.4);width:min(460px,calc(100% - 24px))}
+#tabs{flex:none;z-index:30;display:flex;gap:4px;background:rgba(33,26,82,.96);border:1px solid var(--line);border-radius:22px;padding:6px;box-shadow:0 -6px 30px rgba(0,0,0,.35);width:min(460px,calc(100% - 24px));margin:6px auto max(10px,env(safe-area-inset-bottom))}
 #tabs button{flex:1;border:0;background:none;border-radius:16px;padding:7px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--muted);font-weight:800;font-size:.72rem}
 #tabs button .ti{font-size:1.35rem;line-height:1.1}
 #tabs button.on{background:var(--panel3);color:var(--ink)}
 
+/* Actualizaciones */
+#updateBar{flex:none;display:none;align-items:center;gap:10px;margin:0 auto 4px;width:min(460px,calc(100% - 24px));background:linear-gradient(90deg,#3b2f86,#5a3fb5);border:1px solid #ffc83d88;border-radius:16px;padding:8px 10px 8px 14px;font-weight:800;font-size:.88rem;animation:fadein .4s}
+#updateBar.show{display:flex}
+#updateBar span{flex:1}
+.ver{font-family:'Fredoka';color:var(--gold)}
+.news{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:8px}
+.news li{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border-radius:14px;padding:10px 12px;font-size:.92rem;line-height:1.4}
+.news li b{display:block;font-family:'Fredoka';font-weight:600}
+.news .ni{font-size:1.4rem;line-height:1.2}
+.verhead{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 8px}
+
 /* Toasts */
-#toasts{position:fixed;top:84px;left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
-.toast{background:#2c236e;border:1px solid #ffc83d66;color:var(--ink);padding:10px 16px;border-radius:16px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:toastIn .4s cubic-bezier(.3,1.5,.5,1),toastOut .4s ease 2.6s forwards;white-space:nowrap}
+#toasts{position:fixed;top:calc(96px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.toast{max-width:92vw;white-space:normal;text-align:center;background:#2c236e;border:1px solid #ffc83d66;color:var(--ink);padding:10px 16px;border-radius:16px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:toastIn .4s cubic-bezier(.3,1.5,.5,1),toastOut .4s ease 2.6s forwards}
 .toast .xp{font-family:'Fredoka';color:var(--gold)}
 @keyframes toastIn{from{opacity:0;transform:translateY(-14px) scale(.9)}to{opacity:1;transform:none}}
 @keyframes toastOut{to{opacity:0;transform:translateY(-10px)}}
@@ -258,7 +282,8 @@ input[type=text]:focus{border-color:var(--gold)}
 #print-area{display:none}
 @media print{
   body{background:#fff;color:#000;padding:0}
-  body::before,#hud,main,#tabs,#toasts,#modal,footer{display:none!important}
+  html,body{height:auto;overflow:visible}
+  body::before,#app,#hud,main,#tabs,#toasts,#modal,footer,#updateBar{display:none!important}
   #print-area{display:block;color:#000;font-family:'Nunito',sans-serif}
   #print-area *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #print-area h1{text-align:center;color:#e0a800;margin:0}
@@ -275,8 +300,11 @@ input[type=text]:focus{border-color:var(--gold)}
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="gradDefs"></defs></svg>
+<div id="app">
 <header id="hud"><div class="hud" id="hudInner"></div></header>
 
+<div id="scroller">
 <main class="wrap">
   <section id="view-hoy" class="view"></section>
   <section id="view-recuerdos" class="view" hidden></section>
@@ -284,13 +312,16 @@ input[type=text]:focus{border-color:var(--gold)}
   <section id="view-heroe" class="view" hidden></section>
   <footer>Todas las emociones son importantes: ganas la misma experiencia registrando cualquiera de ellas.<br>Tus datos se guardan solo en este dispositivo.</footer>
 </main>
+</div>
 
+<div id="updateBar" role="status"><span>✨ ¡Hay una nueva versión!</span><button class="btn small" id="updateNow">Actualizar</button></div>
 <nav id="tabs" aria-label="Secciones">
   <button data-tab="hoy" class="on"><span class="ti">🌅</span>Hoy</button>
   <button data-tab="recuerdos"><span class="ti">🔮</span>Recuerdos</button>
   <button data-tab="misiones"><span class="ti">🗺️</span>Misiones</button>
   <button data-tab="heroe"><span class="ti">🧙</span>Mi héroe</button>
 </nav>
+</div>
 
 <div id="toasts" aria-live="polite"></div>
 <div id="modal" class="modal" hidden><div class="modal-card" role="dialog" aria-modal="true" id="modalCard"></div></div>
@@ -301,6 +332,16 @@ input[type=text]:focus{border-color:var(--gold)}
 "use strict";
 /* ============ Datos base ============ */
 const KEY = 'mundoInterior.v1';
+const APP_VERSION = '1.1.0';   // súbela junto con VERSION en sw.js
+const CHANGELOG = [
+  {v:'1.1.0', date:'22 dic 2026', items:[
+    ['🎭','Personajes rediseñados','Chispa, Gota, Brasa, Temblor y Brote ahora tienen pelo, lentes, expresiones y más personalidad.'],
+    ['📱','Pantalla de app','Sin zoom con dos dedos ni doble toque, sin rebote, con barra fija arriba y abajo.'],
+    ['📲','Instalable y sin internet','Añádela a tu pantalla de inicio y úsala aunque no tengas conexión.'],
+    ['🔄','Actualizaciones','Te avisamos cuando hay una versión nueva. Tus datos no se pierden.']]},
+  {v:'1.0.0', date:'22 dic 2026', items:[
+    ['🌟','Primera versión','Diario emocional con intensidad, recuerdos, misiones, logros y habilidades de calma.']]}
+];
 const EMO = [
   {id:'alegria', name:'Alegría', who:'Chispa', color:'#FFD23F',
    power:'Te ayuda a disfrutar, compartir y recargar energía.',
@@ -347,45 +388,70 @@ const BADGES = [
 
 /* ============ Personajes (SVG originales) ============ */
 const D = '#2b2147';
+const GRAD = {
+  alegria:['#FFF6B0','#FFD23F','#F0A800'], tristeza:['#B5DCFF','#4EA8F5','#2E78D0'],
+  enojo:['#FF8A8F','#F0484E','#C42B33'], miedo:['#D5B8FF','#A066F0','#7440C8'], asco:['#A8F0BC','#49C46B','#2E9A52']
+};
+function installGradients(){
+  $('#gradDefs').innerHTML = Object.entries(GRAD).map(([id,[l,m,d]])=>
+    `<radialGradient id="g-${id}" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="${l}"/><stop offset=".55" stop-color="${m}"/><stop offset="1" stop-color="${d}"/></radialGradient>`).join('');
+}
+function eye(x,y,r,px=0,py=0,sw=2.4){
+  return `<ellipse cx="${x}" cy="${y}" rx="${(r*.88).toFixed(1)}" ry="${r}" fill="#fff" stroke="${D}" stroke-width="${sw}"/>
+    <circle cx="${x+px}" cy="${y+py}" r="${(r*.5).toFixed(1)}" fill="${D}"/><circle cx="${(x+px+r*.2).toFixed(1)}" cy="${(y+py-r*.25).toFixed(1)}" r="${(r*.18).toFixed(1)}" fill="#fff"/>`;
+}
+function star(x,y,r,fill,op=1){return `<path d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z" fill="${fill}" opacity="${op}"/>`;}
 function charInner(id){
-  const c = EMO.find(e=>e.id===id).color;
-  const st = `stroke="${D}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+  const st = `stroke="${D}" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
   switch(id){
-    case 'alegria': {
-      let rays='';
-      for(let i=0;i<10;i++){const a=i*Math.PI/5, x1=50+37*Math.cos(a), y1=50+37*Math.sin(a), x2=50+46*Math.cos(a), y2=50+46*Math.sin(a);
-        rays+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`;}
-      return rays+`<circle cx="50" cy="50" r="31" fill="${c}"/>
-        <path d="M37 42 q4 -5 8 0" ${st}/><path d="M55 42 q4 -5 8 0" ${st}/>
-        <path d="M35 54 Q50 72 65 54 Z" fill="${D}"/><path d="M42 61 Q50 67 58 61 Q50 70 42 61Z" fill="#ff7b8a"/>
-        <circle cx="31" cy="54" r="4.5" fill="#ff9f6b" opacity=".7"/><circle cx="69" cy="54" r="4.5" fill="#ff9f6b" opacity=".7"/>`;
-    }
-    case 'tristeza':
-      return `<path d="M50 6 C58 22 82 42 82 63 A32 32 0 0 1 18 63 C18 42 42 22 50 6Z" fill="${c}"/>
-        <path d="M33 56 L44 51" ${st}/><path d="M56 51 L67 56" ${st}/>
-        <ellipse cx="40" cy="62" rx="3.6" ry="4.6" fill="${D}"/><ellipse cx="60" cy="62" rx="3.6" ry="4.6" fill="${D}"/>
-        <path d="M42 80 Q50 73 58 80" ${st}/>
-        <path d="M37 69 q-3 6 0 8 q3 -2 0 -8Z" fill="#cfe9ff"/>`;
-    case 'enojo':
-      return `<path d="M24 36 C22 24 30 20 30 10 C38 18 41 23 40 30 C44 22 48 16 47 6 C58 14 60 24 57 32 C61 27 65 22 65 15 C75 24 76 32 74 38 Z" fill="#ff8a3d"/>
-        <rect x="18" y="28" width="64" height="62" rx="18" fill="${c}"/>
-        <path d="M31 47 L45 54" stroke="${D}" stroke-width="5" stroke-linecap="round"/><path d="M69 47 L55 54" stroke="${D}" stroke-width="5" stroke-linecap="round"/>
-        <circle cx="40" cy="61" r="4" fill="${D}"/><circle cx="60" cy="61" r="4" fill="${D}"/>
-        <rect x="38" y="72" width="24" height="9" rx="3" fill="#fff" stroke="${D}" stroke-width="3"/><path d="M46 72 v9 M54 72 v9" stroke="${D}" stroke-width="2"/>`;
-    case 'miedo':
-      return `<path d="M50 20 l-4 -8 l6 -2 l-3 -8" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M27 42 C27 14 73 14 73 42 L75 84 Q69 93 63 85 Q57 93 50 85 Q43 93 37 85 Q31 93 25 84 Z" fill="${c}"/>
-        <path d="M31 30 q7 -6 13 -1" ${st}/><path d="M56 29 q6 -5 13 1" ${st}/>
-        <circle cx="40" cy="45" r="9" fill="#fff"/><circle cx="60" cy="45" r="9" fill="#fff"/>
-        <circle cx="41" cy="47" r="3.6" fill="${D}"/><circle cx="59" cy="47" r="3.6" fill="${D}"/>
-        <ellipse cx="50" cy="67" rx="5.5" ry="7" fill="${D}"/>`;
-    case 'asco':
-      return `<path d="M50 30 L50 20" stroke="#2e9a52" stroke-width="4" stroke-linecap="round"/>
-        <path d="M50 22 C46 10 54 3 66 2 C67 13 60 21 50 22Z" fill="#2e9a52"/>
-        <ellipse cx="50" cy="60" rx="33" ry="31" fill="${c}"/>
-        <path d="M34 52 L47 55" ${st}/><path d="M66 52 L53 55" ${st}/>
-        <circle cx="41" cy="59" r="3.6" fill="${D}"/><circle cx="59" cy="59" r="3.6" fill="${D}"/>
-        <path d="M37 74 q3.25 -5 6.5 0 q3.25 5 6.5 0 q3.25 -5 6.5 0 q3.25 5 6.5 0" ${st}/>`;
+    case 'alegria': // Chispa: luminosa, con destellos, pelo en punta y sonrisa enorme
+      return `${star(15,30,7,'#FFE46B')}${star(87,24,6,'#FFE46B')}${star(90,62,4.5,'#fff7c2')}${star(10,66,4,'#fff7c2')}${star(50,6,4,'#fff7c2')}
+        <path d="M24 64 Q8 58 11 42" stroke="#F7B500" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M76 64 Q92 58 89 42" stroke="#F7B500" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <ellipse cx="50" cy="58" rx="30" ry="32" fill="url(#g-alegria)" stroke="#E09A00" stroke-width="1.5"/>
+        <path d="M29 38 Q25 17 39 23 Q41 7 53 17 Q65 5 68 23 Q81 26 72 41 Q50 28 29 38Z" fill="#FFB000" stroke="#E08A00" stroke-width="1.5" stroke-linejoin="round"/>
+        ${eye(39,53,9,0,1)}${eye(61,53,9,0,1)}
+        <path d="M30 44 Q33 40 37 42 M70 44 Q67 40 63 42" stroke="${D}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M33 66 Q50 90 67 66 Z" fill="${D}" stroke="${D}" stroke-width="2" stroke-linejoin="round"/><path d="M41 76 Q50 84 59 76 Q50 71 41 76Z" fill="#ff7b8a"/><path d="M38 67 h24 v3 h-24z" fill="#fff"/>
+        <circle cx="27" cy="66" r="5" fill="#ff9f6b" opacity=".75"/><circle cx="73" cy="66" r="5" fill="#ff9f6b" opacity=".75"/>`;
+    case 'tristeza': // Gota: pelo a lo bob, lentes grandes y lagrimitas
+      return `<path d="M50 8 C62 28 82 44 82 66 A32 32 0 0 1 18 66 C18 44 38 28 50 8Z" fill="url(#g-tristeza)" stroke="#2A68BF" stroke-width="1.5"/>
+        <path d="M23 52 Q18 78 30 84 Q34 68 35 50Z" fill="#2F6FD0"/><path d="M77 52 Q82 78 70 84 Q66 68 65 50Z" fill="#2F6FD0"/>
+        <path d="M27 50 Q30 30 50 26 Q70 30 73 50 Q62 40 50 44 Q38 40 27 50Z" fill="#2F6FD0" stroke="#255CB0" stroke-width="1.5" stroke-linejoin="round"/>
+        <circle cx="39" cy="63" r="11.5" fill="#e8f4ff" fill-opacity=".55" stroke="${D}" stroke-width="3"/><circle cx="61" cy="63" r="11.5" fill="#e8f4ff" fill-opacity=".55" stroke="${D}" stroke-width="3"/><path d="M50.5 62 h-1" ${st}/>
+        <circle cx="39" cy="65" r="5.5" fill="${D}"/><circle cx="61" cy="65" r="5.5" fill="${D}"/><circle cx="41" cy="62.8" r="2" fill="#fff"/><circle cx="63" cy="62.8" r="2" fill="#fff"/>
+        <path d="M30 51 Q38 56 46 52 M54 52 Q62 56 70 51" stroke="${D}" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+        <path d="M43 82 Q50 75 57 82" ${st}/>
+        <path d="M33 74 q-3.5 7 0 9.5 q3.5 -2.5 0 -9.5Z" fill="#d8eeff" stroke="#8cc4f5" stroke-width="1"/>`;
+    case 'enojo': // Brasa: bajito y cuadrado, cabeza en llamas, cejas gruesas
+      return `<path d="M22 34 C14 22 26 16 24 4 C36 12 38 18 38 26 C40 16 46 10 44 0 C58 8 62 20 58 28 C64 22 70 16 68 8 C80 18 84 30 78 38Z" fill="#FF8A3D" stroke="#E05A10" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M36 34 C32 26 40 22 40 14 C48 20 48 28 46 34Z M54 34 C52 26 58 22 60 16 C66 24 66 30 62 34Z" fill="#FFD23F"/>
+        <rect x="14" y="28" width="72" height="62" rx="15" fill="url(#g-enojo)" stroke="#B3232A" stroke-width="1.5"/>
+        <circle cx="10" cy="66" r="8" fill="#D83A40" stroke="${D}" stroke-width="2.5"/><circle cx="90" cy="66" r="8" fill="#D83A40" stroke="${D}" stroke-width="2.5"/>
+        <path d="M22 42 L44 53 M78 42 L56 53" stroke="${D}" stroke-width="6.5" stroke-linecap="round"/>
+        ${eye(36,58,6.5,2,1,2.2)}${eye(64,58,6.5,-2,1,2.2)}
+        <path d="M30 70 Q50 62 70 70 L67 83 Q50 90 33 83Z" fill="#fff" stroke="${D}" stroke-width="3" stroke-linejoin="round"/><path d="M42 67 v21 M50 66 v22 M58 67 v21 M32 77 H68" stroke="${D}" stroke-width="1.8"/>
+        <path d="M12 14 q-5 -4 0 -8 M90 16 q5 -4 0 -8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>`;
+    case 'miedo': // Temblor: alto y flaquito, ojos enormes, pelo de alambre
+      return `<path d="M41 18 q-8 -6 -2 -12 M50 14 q3 -9 -2 -13 M59 18 q9 -5 4 -13" stroke="#7B3FD0" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M36 30 C36 10 64 10 64 30 L68 74 C68 82 62 84 60 78 L58 96 H42 L40 78 C38 84 32 82 32 74Z" fill="url(#g-miedo)" stroke="#6A35B8" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M33 70 Q24 62 32 56 M67 70 Q76 62 68 56" stroke="#8A52DE" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M31 21 Q38 12 47 22 M69 21 Q62 12 53 22" stroke="${D}" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle cx="41" cy="38" r="12" fill="#fff" stroke="${D}" stroke-width="2.6"/><circle cx="59" cy="38" r="12" fill="#fff" stroke="${D}" stroke-width="2.6"/>
+        <circle cx="42" cy="40" r="3.6" fill="${D}"/><circle cx="58" cy="40" r="3.6" fill="${D}"/><circle cx="43" cy="38.6" r="1.2" fill="#fff"/><circle cx="59" cy="38.6" r="1.2" fill="#fff"/>
+        <path d="M33 32 l3 4 M45 30 l-2 4 M67 32 l-3 4 M55 30 l2 4" stroke="#e57" stroke-width="1" opacity=".55"/>
+        <path d="M42 62 Q46 58 50 62 Q54 66 58 62 Q58 74 50 74 Q42 74 42 62Z" fill="${D}"/><path d="M44 64 h12" stroke="#fff" stroke-width="2.2"/>
+        <path d="M74 28 q-4 6 0 9 q4 -3 0 -9Z" fill="#d8eeff" stroke="#8cc4f5" stroke-width="1"/>`;
+    case 'asco': // Brote: ojos de párpado caído, pestañas, ceja alzada y mueca
+      return `<path d="M22 70 Q10 66 16 56 M78 70 Q90 66 84 56" stroke="#38AE5C" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <ellipse cx="50" cy="60" rx="31" ry="32" fill="url(#g-asco)" stroke="#2E9A52" stroke-width="1.5"/>
+        <path d="M20 52 Q16 22 50 18 Q82 20 80 50 Q66 32 46 38 Q30 40 20 52Z" fill="#2E9A52" stroke="#25803f" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M72 22 Q86 14 88 28 Q80 24 72 22Z" fill="#2E9A52"/>
+        <ellipse cx="38" cy="58" rx="8" ry="8.5" fill="#fff" stroke="${D}" stroke-width="2.4"/><ellipse cx="62" cy="58" rx="8" ry="8.5" fill="#fff" stroke="${D}" stroke-width="2.4"/>
+        <circle cx="40" cy="60" r="3.8" fill="${D}"/><circle cx="60" cy="60" r="3.8" fill="${D}"/><circle cx="41" cy="58.6" r="1.2" fill="#fff"/><circle cx="61" cy="58.6" r="1.2" fill="#fff"/>
+        <path d="M29 56 a9 8.5 0 0 1 18 0Z M53 56 a9 8.5 0 0 1 18 0Z" fill="#5ED17F" stroke="${D}" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M28 52 l-5 -4 M31 49 l-3 -6 M72 52 l5 -4 M69 49 l3 -6" stroke="${D}" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M30 42 Q38 36 46 42" stroke="${D}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M54 46 L70 42" stroke="${D}" stroke-width="3" stroke-linecap="round"/>
+        <path d="M36 78 Q42 72 48 77 Q56 83 66 75" ${st}/><path d="M47 77 Q50 88 57 82 Q55 79 53 79" fill="#ff7b8a" stroke="${D}" stroke-width="2"/>`;
   }
 }
 const svgCache = {};
@@ -407,7 +473,7 @@ function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
 /* ============ Estado ============ */
 function load(){
   try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s.days==='object')return s;}catch(e){}
-  return {hero:null, days:{}, seenBadges:[], lastXP:0, lastLevel:1};
+  return {hero:null, days:{}, seenBadges:[], lastXP:0, lastLevel:1, version:null};
 }
 let S = load();
 function save(){try{localStorage.setItem(KEY, JSON.stringify(S));}catch(e){}}
@@ -770,11 +836,24 @@ function renderHeroe(){
       </div>
     </div>
     <div class="card">
+      <h2>🔄 Aplicación</h2>
+      <p class="hint">Versión <span class="ver">${APP_VERSION}</span>. Cuando haya una nueva te avisaremos aquí abajo. Tus recuerdos se conservan al actualizar.</p>
+      <div class="actions">
+        <button class="btn" id="checkUpd">🔍 Buscar actualizaciones</button>
+        <button class="btn ghost" id="newsBtn">📣 Novedades</button>
+        ${installEvt?'<button class="btn ghost" id="installBtn">📲 Instalar app</button>':''}
+      </div>
+      <p class="note" style="margin-top:12px">Para instalarla en el celular: en Android abre el menú ⋮ y elige «Instalar app»; en iPhone toca Compartir y «Añadir a pantalla de inicio».</p>
+    </div>
+    <div class="card">
       <h2>⚙️ Datos</h2>
       <p class="note">Todo se guarda solo en este navegador; nadie más puede verlo. Si borras los datos del navegador o cambias de dispositivo, usa «Guardar copia» para no perder tus recuerdos.</p>
       <button class="btn danger small" id="resetBtn">🗑️ Borrar todo y empezar de nuevo</button>
     </div>`;
   $('#editHero').onclick=()=>onboarding(true);
+  $('#checkUpd').onclick=checkUpdates;
+  $('#newsBtn').onclick=()=>showNews(false);
+  if($('#installBtn')) $('#installBtn').onclick=async()=>{ installEvt.prompt(); await installEvt.userChoice; installEvt=null; renderHeroe(); };
   $('#printBtn').onclick=printSummary;
   $('#exportBtn').onclick=exportData;
   $('#importBtn').onclick=()=>$('#importFile').click();
@@ -798,7 +877,7 @@ $('#importFile').onchange=async e=>{
     openModal(`<h2>¿Cargar esta copia?</h2><p>Reemplazará los datos actuales de este dispositivo (${Object.keys(data.days).length} días en la copia).</p>
       <div class="modal-actions"><button class="btn ghost" data-close>Cancelar</button><button class="btn" id="confirmImport">Cargar</button></div>`);
     $('#confirmImport').onclick=()=>{
-      S={hero:data.hero||S.hero, days:data.days, seenBadges:Array.isArray(data.seenBadges)?data.seenBadges:[], lastXP:0, lastLevel:1};
+      S={hero:data.hero||S.hero, days:data.days, seenBadges:Array.isArray(data.seenBadges)?data.seenBadges:[], lastXP:0, lastLevel:1, version:APP_VERSION};
       for(const d of Object.values(S.days)){d.e=d.e||{}; d.note=d.note||''; d.skills=Array.isArray(d.skills)?d.skills:[];}
       const s=stats(); S.lastXP=s.xp; S.lastLevel=s.level.lvl; S.seenBadges=s.badges.slice();
       save(); closeModal(); renderHUD(); showTab(curTab); toast('📂 Copia cargada');
@@ -837,9 +916,62 @@ function showTab(t){
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='view-'+t);
   ({hoy:renderHoy,recuerdos:renderRecuerdos,misiones:renderMisiones,heroe:renderHeroe})[t]();
-  window.scrollTo({top:0,behavior:'smooth'});
+  $('#scroller').scrollTo({top:0});
 }
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{ if(b.dataset.tab==='hoy') curDate=dkey(); showTab(b.dataset.tab); });
+
+/* ============ Actualizaciones y novedades ============ */
+let swReg=null, waitingSW=null, installEvt=null;
+function showNews(onlyLatest){
+  const list = onlyLatest ? CHANGELOG.slice(0,1) : CHANGELOG;
+  openModal(`<h2>${onlyLatest?'✨ ¡Novedades!':'📣 Novedades'}</h2><p class="hint">${onlyLatest?'Tu app se actualizó. Esto es lo que cambió:':'Historial de versiones.'}</p>
+    ${list.map(c=>`<div class="verhead"><b class="f">Versión <span class="ver">${c.v}</span></b><small>${c.date}</small></div>
+      <ul class="news">${c.items.map(([i,t,d])=>`<li><span class="ni">${i}</span><div><b>${t}</b>${d}</div></li>`).join('')}</ul>`).join('')}
+    <div class="modal-actions"><button class="btn" data-close>¡Entendido!</button></div>`);
+}
+function offerUpdate(w){ waitingSW=w; $('#updateBar').classList.add('show'); }
+function applyUpdate(){
+  if(waitingSW){ $('#updateNow').disabled=true; $('#updateNow').textContent='Actualizando…'; waitingSW.postMessage('SKIP_WAITING'); setTimeout(()=>location.reload(),4000); }
+  else location.reload();
+}
+async function checkUpdates(){
+  const btn=$('#checkUpd');
+  if(!swReg){ toast('ℹ️ Las actualizaciones funcionan en la app publicada, no en un archivo local'); return; }
+  if(waitingSW){ offerUpdate(waitingSW); toast('✨ ¡Hay una versión nueva! Toca «Actualizar»'); return; }
+  btn.disabled=true; btn.textContent='Buscando…';
+  try{ await swReg.update(); }catch(e){}
+  await new Promise(r=>setTimeout(r,2500));
+  if(btn.isConnected){ btn.disabled=false; btn.textContent='🔍 Buscar actualizaciones'; }
+  if(waitingSW) toast('✨ ¡Hay una versión nueva! Toca «Actualizar»');
+  else toast('✅ Ya tienes la última versión ('+APP_VERSION+')');
+}
+function initUpdates(){
+  $('#updateNow').onclick=applyUpdate;
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault(); installEvt=e; if(curTab==='heroe') renderHeroe();});
+  if(!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+  let reloading=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(reloading) return; reloading=true; location.reload(); });
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    swReg=reg;
+    if(reg.waiting && navigator.serviceWorker.controller) offerUpdate(reg.waiting);
+    reg.addEventListener('updatefound',()=>{
+      const nw=reg.installing; if(!nw) return;
+      nw.addEventListener('statechange',()=>{ if(nw.state==='installed' && navigator.serviceWorker.controller) offerUpdate(nw); });
+    });
+    reg.update().catch(()=>{});
+  }).catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden && swReg) swReg.update().catch(()=>{}); });
+  setInterval(()=>{ if(swReg) swReg.update().catch(()=>{}); }, 30*60*1000);
+}
+
+/* ============ Reglas de pantalla de app ============ */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{ if(e.touches.length>1) e.preventDefault(); },{passive:false});
+document.addEventListener('wheel',e=>{ if(e.ctrlKey) e.preventDefault(); },{passive:false});
+document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey) && ['+','-','=','_','0'].includes(e.key)) e.preventDefault(); });
+document.addEventListener('dblclick',e=>{ if(!e.target.closest('textarea,input')) e.preventDefault(); });
+document.addEventListener('contextmenu',e=>{ if(!e.target.closest('textarea,input')) e.preventDefault(); });
+document.addEventListener('dragstart',e=>e.preventDefault());
 
 /* ============ Bienvenida ============ */
 function onboarding(editing){
@@ -869,8 +1001,12 @@ function onboarding(editing){
   const s=stats();
   if(S.lastXP===undefined || S.lastXP>s.xp) S.lastXP=s.xp;
   if(!S.seenBadges) S.seenBadges=[];
+  installGradients();
+  const seenVersion=S.version; S.version=APP_VERSION;
   save(); renderHUD(s); showTab('hoy');
   if(!S.hero) onboarding(false);
+  else if(seenVersion!==APP_VERSION) setTimeout(()=>showNews(true),500);
+  initUpdates();
   // Si la app queda abierta y cambia el día, actualiza "hoy"
   let lastToday=dkey();
   setInterval(()=>{const t=dkey(); if(t!==lastToday){ if(curDate===lastToday) curDate=t; lastToday=t; if(curTab==='hoy') renderHoy(); renderHUD(); }},60000);
