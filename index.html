@@ -93,7 +93,7 @@ button{font:inherit;color:inherit}
 .emo{position:relative;background:var(--panel2);border:2px solid transparent;border-radius:20px;padding:12px 6px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform .15s,border-color .25s,box-shadow .25s,background .25s}
 .emo:hover{transform:translateY(-2px)}
 .emo:active{transform:scale(.95)}
-.emo .emo-char{width:80px;height:80px}
+.emo .emo-char{width:92px;height:92px;margin:-4px 0 -2px}
 .emo svg{width:100%;height:100%;filter:grayscale(1) brightness(.85);opacity:.45;transition:filter .3s,opacity .3s,transform .3s}
 .emo-name{font-family:'Fredoka';font-weight:600;font-size:1rem}
 .emo-who{font-size:.72rem;color:var(--muted);font-weight:700;margin-top:-3px}
@@ -332,8 +332,10 @@ input[type=text]:focus{border-color:var(--gold)}
 "use strict";
 /* ============ Datos base ============ */
 const KEY = 'mundoInterior.v1';
-const APP_VERSION = '1.1.0';   // súbela junto con VERSION en sw.js
+const APP_VERSION = '1.2.0';   // súbela junto con VERSION en sw.js
 const CHANGELOG = [
+  {v:'1.2.0', date:'22 dic 2026', items:[
+    ['🧸','Personajes estilo chibi','Cabeza grande, ojos enormes y brillantes, mejillas sonrojadas y ropita: Chispa, Gota, Brasa, Temblor y Brote se ven más tiernos que nunca.']]},
   {v:'1.1.0', date:'22 dic 2026', items:[
     ['🎭','Personajes rediseñados','Chispa, Gota, Brasa, Temblor y Brote ahora tienen pelo, lentes, expresiones y más personalidad.'],
     ['📱','Pantalla de app','Sin zoom con dos dedos ni doble toque, sin rebote, con barra fija arriba y abajo.'],
@@ -388,72 +390,90 @@ const BADGES = [
 
 /* ============ Personajes (SVG originales) ============ */
 const D = '#2b2147';
+function star(x,y,r,fill,op=1){return `<path d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z" fill="${fill}" opacity="${op}"/>`;}
 const GRAD = {
-  alegria:['#FFF6B0','#FFD23F','#F0A800'], tristeza:['#B5DCFF','#4EA8F5','#2E78D0'],
-  enojo:['#FF8A8F','#F0484E','#C42B33'], miedo:['#D5B8FF','#A066F0','#7440C8'], asco:['#A8F0BC','#49C46B','#2E9A52']
+  alegria:['#FFF8C8','#FFE066','#F2B705'], tristeza:['#D2E9FF','#7DB8F2','#3F80D0'],
+  enojo:['#FF9A9A','#F0484E','#C42B33'], miedo:['#EADCFF','#B994F2','#8A5ED6'], asco:['#CFF7DA','#7ED99A','#3FAE66']
 };
+const IRIS = {alegria:'#C27A12', tristeza:'#3E7BD6', enojo:'#B3121C', miedo:'#7A4BD1', asco:'#1F8A4C'};
 function installGradients(){
   $('#gradDefs').innerHTML = Object.entries(GRAD).map(([id,[l,m,d]])=>
-    `<radialGradient id="g-${id}" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="${l}"/><stop offset=".55" stop-color="${m}"/><stop offset="1" stop-color="${d}"/></radialGradient>`).join('');
+    `<radialGradient id="g-${id}" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="${l}"/><stop offset=".6" stop-color="${m}"/><stop offset="1" stop-color="${d}"/></radialGradient>
+     <radialGradient id="e-${id}" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#0d0820"/><stop offset=".58" stop-color="#140c2a"/><stop offset=".86" stop-color="${IRIS[id]}"/><stop offset="1" stop-color="#0d0820"/></radialGradient>`).join('');
 }
-function eye(x,y,r,px=0,py=0,sw=2.4){
-  return `<ellipse cx="${x}" cy="${y}" rx="${(r*.88).toFixed(1)}" ry="${r}" fill="#fff" stroke="${D}" stroke-width="${sw}"/>
-    <circle cx="${x+px}" cy="${y+py}" r="${(r*.5).toFixed(1)}" fill="${D}"/><circle cx="${(x+px+r*.2).toFixed(1)}" cy="${(y+py-r*.25).toFixed(1)}" r="${(r*.18).toFixed(1)}" fill="#fff"/>`;
+/* ---- Estilo chibi: cabeza grande, ojos enormes con brillos, cuerpo pequeño ---- */
+function chEye(id,x,y,rx=9,ry=10.5){
+  return `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#e-${id})" stroke="${D}" stroke-width="1.4"/>
+    <circle cx="${x-3}" cy="${y-4}" r="${(rx*.4).toFixed(1)}" fill="#fff"/><circle cx="${x+3.4}" cy="${y+4.4}" r="1.8" fill="#fff"/><circle cx="${x+4.4}" cy="${y-4.6}" r="1" fill="#fff" opacity=".85"/>`;
 }
-function star(x,y,r,fill,op=1){return `<path d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z" fill="${fill}" opacity="${op}"/>`;}
+function chBody(o){
+  const skin=GRAD[o.id][1];
+  return `<rect x="29" y="64" width="9" height="17" rx="4.5" fill="${o.top}" transform="rotate(16 33 64)"/><rect x="62" y="64" width="9" height="17" rx="4.5" fill="${o.top}" transform="rotate(-16 67 64)"/>
+    <circle cx="${o.handsUp?33:29}" cy="${o.handsUp?66:81}" r="4" fill="${skin}"/><circle cx="${o.handsUp?67:71}" cy="${o.handsUp?66:81}" r="4" fill="${skin}"/>
+    <rect x="42" y="83" width="6" height="10" rx="2" fill="${o.legs}"/><rect x="52" y="83" width="6" height="10" rx="2" fill="${o.legs}"/>
+    <ellipse cx="44" cy="94.5" rx="6.5" ry="3.6" fill="${o.shoes}"/><ellipse cx="56" cy="94.5" rx="6.5" ry="3.6" fill="${o.shoes}"/>
+    <path d="M37 64 Q50 59 63 64 L65 86 Q50 89 35 86Z" fill="${o.top}" stroke="rgba(0,0,0,.18)" stroke-width="1.2"/>${o.deco||''}`;
+}
+function chHead(id){return `<ellipse cx="50" cy="40" rx="29" ry="27" fill="url(#g-${id})" stroke="${GRAD[id][2]}" stroke-width="1.2"/>`;}
+const BLUSH = `<ellipse cx="28" cy="54" rx="5" ry="3" fill="#ff7f98" opacity=".45"/><ellipse cx="72" cy="54" rx="5" ry="3" fill="#ff7f98" opacity=".45"/>`;
+function lashes(){return `<path d="M30.5 37 l-3.5 -2.4 M31.5 34.5 l-2.4 -3.2 M69.5 37 l3.5 -2.4 M68.5 34.5 l2.4 -3.2" stroke="${D}" stroke-width="1.6" stroke-linecap="round"/>`;}
 function charInner(id){
-  const st = `stroke="${D}" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+  const st=`stroke="${D}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
   switch(id){
-    case 'alegria': // Chispa: luminosa, con destellos, pelo en punta y sonrisa enorme
-      return `${star(15,30,7,'#FFE46B')}${star(87,24,6,'#FFE46B')}${star(90,62,4.5,'#fff7c2')}${star(10,66,4,'#fff7c2')}${star(50,6,4,'#fff7c2')}
-        <path d="M24 64 Q8 58 11 42" stroke="#F7B500" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M76 64 Q92 58 89 42" stroke="#F7B500" stroke-width="7" fill="none" stroke-linecap="round"/>
-        <ellipse cx="50" cy="58" rx="30" ry="32" fill="url(#g-alegria)" stroke="#E09A00" stroke-width="1.5"/>
-        <path d="M29 38 Q25 17 39 23 Q41 7 53 17 Q65 5 68 23 Q81 26 72 41 Q50 28 29 38Z" fill="#FFB000" stroke="#E08A00" stroke-width="1.5" stroke-linejoin="round"/>
-        ${eye(39,53,9,0,1)}${eye(61,53,9,0,1)}
-        <path d="M30 44 Q33 40 37 42 M70 44 Q67 40 63 42" stroke="${D}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-        <path d="M33 66 Q50 90 67 66 Z" fill="${D}" stroke="${D}" stroke-width="2" stroke-linejoin="round"/><path d="M41 76 Q50 84 59 76 Q50 71 41 76Z" fill="#ff7b8a"/><path d="M38 67 h24 v3 h-24z" fill="#fff"/>
-        <circle cx="27" cy="66" r="5" fill="#ff9f6b" opacity=".75"/><circle cx="73" cy="66" r="5" fill="#ff9f6b" opacity=".75"/>`;
-    case 'tristeza': // Gota: pelo a lo bob, lentes grandes y lagrimitas
-      return `<path d="M50 8 C62 28 82 44 82 66 A32 32 0 0 1 18 66 C18 44 38 28 50 8Z" fill="url(#g-tristeza)" stroke="#2A68BF" stroke-width="1.5"/>
-        <path d="M23 52 Q18 78 30 84 Q34 68 35 50Z" fill="#2F6FD0"/><path d="M77 52 Q82 78 70 84 Q66 68 65 50Z" fill="#2F6FD0"/>
-        <path d="M27 50 Q30 30 50 26 Q70 30 73 50 Q62 40 50 44 Q38 40 27 50Z" fill="#2F6FD0" stroke="#255CB0" stroke-width="1.5" stroke-linejoin="round"/>
-        <circle cx="39" cy="63" r="11.5" fill="#e8f4ff" fill-opacity=".55" stroke="${D}" stroke-width="3"/><circle cx="61" cy="63" r="11.5" fill="#e8f4ff" fill-opacity=".55" stroke="${D}" stroke-width="3"/><path d="M50.5 62 h-1" ${st}/>
-        <circle cx="39" cy="65" r="5.5" fill="${D}"/><circle cx="61" cy="65" r="5.5" fill="${D}"/><circle cx="41" cy="62.8" r="2" fill="#fff"/><circle cx="63" cy="62.8" r="2" fill="#fff"/>
-        <path d="M30 51 Q38 56 46 52 M54 52 Q62 56 70 51" stroke="${D}" stroke-width="2.8" fill="none" stroke-linecap="round"/>
-        <path d="M43 82 Q50 75 57 82" ${st}/>
-        <path d="M33 74 q-3.5 7 0 9.5 q3.5 -2.5 0 -9.5Z" fill="#d8eeff" stroke="#8cc4f5" stroke-width="1"/>`;
-    case 'enojo': // Brasa: bajito y cuadrado, cabeza en llamas, cejas gruesas
-      return `<path d="M22 34 C14 22 26 16 24 4 C36 12 38 18 38 26 C40 16 46 10 44 0 C58 8 62 20 58 28 C64 22 70 16 68 8 C80 18 84 30 78 38Z" fill="#FF8A3D" stroke="#E05A10" stroke-width="1.5" stroke-linejoin="round"/>
-        <path d="M36 34 C32 26 40 22 40 14 C48 20 48 28 46 34Z M54 34 C52 26 58 22 60 16 C66 24 66 30 62 34Z" fill="#FFD23F"/>
-        <rect x="14" y="28" width="72" height="62" rx="15" fill="url(#g-enojo)" stroke="#B3232A" stroke-width="1.5"/>
-        <circle cx="10" cy="66" r="8" fill="#D83A40" stroke="${D}" stroke-width="2.5"/><circle cx="90" cy="66" r="8" fill="#D83A40" stroke="${D}" stroke-width="2.5"/>
-        <path d="M22 42 L44 53 M78 42 L56 53" stroke="${D}" stroke-width="6.5" stroke-linecap="round"/>
-        ${eye(36,58,6.5,2,1,2.2)}${eye(64,58,6.5,-2,1,2.2)}
-        <path d="M30 70 Q50 62 70 70 L67 83 Q50 90 33 83Z" fill="#fff" stroke="${D}" stroke-width="3" stroke-linejoin="round"/><path d="M42 67 v21 M50 66 v22 M58 67 v21 M32 77 H68" stroke="${D}" stroke-width="1.8"/>
-        <path d="M12 14 q-5 -4 0 -8 M90 16 q5 -4 0 -8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>`;
-    case 'miedo': // Temblor: alto y flaquito, ojos enormes, pelo de alambre
-      return `<path d="M41 18 q-8 -6 -2 -12 M50 14 q3 -9 -2 -13 M59 18 q9 -5 4 -13" stroke="#7B3FD0" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <path d="M36 30 C36 10 64 10 64 30 L68 74 C68 82 62 84 60 78 L58 96 H42 L40 78 C38 84 32 82 32 74Z" fill="url(#g-miedo)" stroke="#6A35B8" stroke-width="1.5" stroke-linejoin="round"/>
-        <path d="M33 70 Q24 62 32 56 M67 70 Q76 62 68 56" stroke="#8A52DE" stroke-width="6" fill="none" stroke-linecap="round"/>
-        <path d="M31 21 Q38 12 47 22 M69 21 Q62 12 53 22" stroke="${D}" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <circle cx="41" cy="38" r="12" fill="#fff" stroke="${D}" stroke-width="2.6"/><circle cx="59" cy="38" r="12" fill="#fff" stroke="${D}" stroke-width="2.6"/>
-        <circle cx="42" cy="40" r="3.6" fill="${D}"/><circle cx="58" cy="40" r="3.6" fill="${D}"/><circle cx="43" cy="38.6" r="1.2" fill="#fff"/><circle cx="59" cy="38.6" r="1.2" fill="#fff"/>
-        <path d="M33 32 l3 4 M45 30 l-2 4 M67 32 l-3 4 M55 30 l2 4" stroke="#e57" stroke-width="1" opacity=".55"/>
-        <path d="M42 62 Q46 58 50 62 Q54 66 58 62 Q58 74 50 74 Q42 74 42 62Z" fill="${D}"/><path d="M44 64 h12" stroke="#fff" stroke-width="2.2"/>
-        <path d="M74 28 q-4 6 0 9 q4 -3 0 -9Z" fill="#d8eeff" stroke="#8cc4f5" stroke-width="1"/>`;
-    case 'asco': // Brote: ojos de párpado caído, pestañas, ceja alzada y mueca
-      return `<path d="M22 70 Q10 66 16 56 M78 70 Q90 66 84 56" stroke="#38AE5C" stroke-width="7" fill="none" stroke-linecap="round"/>
-        <ellipse cx="50" cy="60" rx="31" ry="32" fill="url(#g-asco)" stroke="#2E9A52" stroke-width="1.5"/>
-        <path d="M20 52 Q16 22 50 18 Q82 20 80 50 Q66 32 46 38 Q30 40 20 52Z" fill="#2E9A52" stroke="#25803f" stroke-width="1.5" stroke-linejoin="round"/>
-        <path d="M72 22 Q86 14 88 28 Q80 24 72 22Z" fill="#2E9A52"/>
-        <ellipse cx="38" cy="58" rx="8" ry="8.5" fill="#fff" stroke="${D}" stroke-width="2.4"/><ellipse cx="62" cy="58" rx="8" ry="8.5" fill="#fff" stroke="${D}" stroke-width="2.4"/>
-        <circle cx="40" cy="60" r="3.8" fill="${D}"/><circle cx="60" cy="60" r="3.8" fill="${D}"/><circle cx="41" cy="58.6" r="1.2" fill="#fff"/><circle cx="61" cy="58.6" r="1.2" fill="#fff"/>
-        <path d="M29 56 a9 8.5 0 0 1 18 0Z M53 56 a9 8.5 0 0 1 18 0Z" fill="#5ED17F" stroke="${D}" stroke-width="2.4" stroke-linejoin="round"/>
-        <path d="M28 52 l-5 -4 M31 49 l-3 -6 M72 52 l5 -4 M69 49 l3 -6" stroke="${D}" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M30 42 Q38 36 46 42" stroke="${D}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M54 46 L70 42" stroke="${D}" stroke-width="3" stroke-linecap="round"/>
-        <path d="M36 78 Q42 72 48 77 Q56 83 66 75" ${st}/><path d="M47 77 Q50 88 57 82 Q55 79 53 79" fill="#ff7b8a" stroke="${D}" stroke-width="2"/>`;
+    case 'alegria': // Chispa: pelo dorado en punta, broche de estrella, camiseta naranja
+      return `${star(10,22,5,'#FFE46B')}${star(91,30,4,'#FFE46B')}${star(88,72,3,'#fff4b0')}
+        ${chBody({id,top:'#FF8C42',legs:'#F2B705',shoes:'#E0457B',handsUp:true,deco:star(50,74,4.5,'#FFF3B0')})}
+        ${chHead(id)}${chEye(id,39,44)}${chEye(id,61,44)}${lashes()}${BLUSH}
+        <path d="M33 30 Q38 26 43 29 M57 29 Q62 26 67 30" ${st}/>
+        <path d="M42 56 Q50 67 58 56 Z" fill="${D}"/><path d="M45.5 61.5 Q50 65 54.5 61.5 Q50 59.5 45.5 61.5Z" fill="#ff7b8a"/>
+        <path d="M20 40 Q17 13 50 11 Q83 13 80 40 L75 29 L70 37 L64 25 L58 33 L52 21 L46 33 L40 25 L34 35 L28 27 Z" fill="#FFA41B" stroke="#E07F00" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M38 15 L41 2 L48 12 L55 0 L58 13 L64 6 L63 17Z" fill="#FFA41B" stroke="#E07F00" stroke-width="1.2" stroke-linejoin="round"/>
+        ${star(73,21,5.5,'#FF5E8A')}`;
+    case 'tristeza': // Gota: melena larga azul, mechón en gota, impermeable y botas
+      return `<path d="M18 40 Q16 12 50 11 Q84 12 82 40 L84 74 Q76 79 72 70 L72 50 H28 L28 70 Q24 79 16 74 Z" fill="#2F5FB8"/>
+        ${chBody({id,top:'#A9D8FF',legs:'#2E78D0',shoes:'#1E3F8A',deco:`<circle cx="50" cy="70" r="1.6" fill="#2E78D0"/><circle cx="50" cy="77" r="1.6" fill="#2E78D0"/><path d="M42 63 L50 68 L58 63" stroke="#7DB8F2" stroke-width="2" fill="none"/>`})}
+        ${chHead(id)}${chEye(id,39,45)}${chEye(id,61,45)}
+        <path d="M31 53.5 Q39 56 47 53.5 M53 53.5 Q61 56 69 53.5" stroke="#d8eeff" stroke-width="1.6" fill="none" opacity=".9"/>${BLUSH}
+        <path d="M32 31 Q38 27 45 31 M55 31 Q62 27 68 31" ${st} transform="rotate(0)"/>
+        <path d="M45 62 Q50 58 55 62" ${st}/>
+        <path d="M29 57 q-2.6 5 0 7 q2.6 -2 0 -7Z" fill="#e3f3ff" stroke="#8cc4f5" stroke-width=".8"/>
+        <path d="M21 41 Q22 13 50 13 Q78 14 79 41 Q71 26 57 24 Q46 31 31 34 Q25 36 21 41Z" fill="#3A6FCC" stroke="#29529E" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M51 13 C46 6 50 2 55 0 C57 6 57 10 51 13Z" fill="#3A6FCC" stroke="#29529E" stroke-width="1.2"/>
+        <path d="M27 30 q4 -3 7 0 q-1 4 -7 0Z" fill="#fff" opacity=".9"/>`;
+    case 'enojo': // Brasa: pelo rojo oscuro en punta, llamita encima, sudadera
+      return `${chBody({id,top:'#3B3550',legs:'#2B2147',shoes:'#15111f',deco:`<path d="M44 76 h12 v5 h-12z" fill="#4C4566"/><path d="M47 63 v6 M53 63 v6" stroke="#ddd" stroke-width="1.4"/>`})}
+        ${chHead(id)}${chEye(id,39,45)}${chEye(id,61,45)}
+        <path d="M28 30 L50 40 L50 33 L28 30Z M72 30 L50 40 L50 33 L72 30Z" fill="${GRAD[id][1]}"/>
+        <path d="M29 35 L46 41.5 M71 35 L54 41.5" stroke="${D}" stroke-width="2" stroke-linecap="round"/>
+        <path d="M28 31 L45 37 M72 31 L55 37" stroke="#5a0d12" stroke-width="4.5" stroke-linecap="round"/>${BLUSH}
+        <rect x="41" y="56" width="18" height="7" rx="2.5" fill="#fff" stroke="${D}" stroke-width="1.6"/><path d="M41 59.5 H59 M46 56 v7 M50 56 v7 M54 56 v7" stroke="${D}" stroke-width="1"/>
+        <path d="M21 38 Q19 13 50 12 Q81 13 79 38 L73 27 L67 34 L61 23 L54 31 L47 21 L41 31 L33 23 L28 33 Z" fill="#8E1A1F" stroke="#5a0d12" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M43 16 C37 9 43 4 45 0 C48 5 51 2 52 -1 C59 6 61 11 56 16 Z" fill="#FF7A1A"/><path d="M47 16 C45 11 48 8 49 5 C52 9 54 12 52 16Z" fill="#FFD23F"/>
+        <path d="M11 38 q-4 -3 0 -7 M89 38 q4 -3 0 -7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".65"/>`;
+    case 'miedo': // Temblor: pelo lila despeinado, mechón de rayo, suéter enorme
+      return `${chBody({id,top:'#DCCBFF',legs:'#4B2C86',shoes:'#2B2147',handsUp:true,deco:`<path d="M36 72 Q50 69 64 72 M35.5 78 Q50 75 64.5 78" stroke="#B994F2" stroke-width="2.2" fill="none"/>`})}
+        ${chHead(id)}
+        <ellipse cx="39" cy="44" rx="10" ry="11.5" fill="#fff" stroke="${D}" stroke-width="1.4"/><ellipse cx="61" cy="44" rx="10" ry="11.5" fill="#fff" stroke="${D}" stroke-width="1.4"/>
+        <circle cx="40" cy="46" r="6" fill="url(#e-${id})"/><circle cx="60" cy="46" r="6" fill="url(#e-${id})"/><circle cx="38" cy="43.6" r="2.2" fill="#fff"/><circle cx="58" cy="43.6" r="2.2" fill="#fff"/>
+        ${BLUSH}<path d="M30 29 Q37 23 45 28 M55 28 Q63 23 70 29" ${st}/>
+        <path d="M44 61 q1.5 -3 3 0 q1.5 3 3 0 q1.5 -3 3 0 q1.5 3 3 0" ${st}/>
+        <path d="M80 32 q-3 6 0 8 q3 -2 0 -8Z" fill="#e3f3ff" stroke="#8cc4f5" stroke-width=".8"/>
+        <path d="M20 40 Q16 13 50 12 Q84 13 80 40 Q75 29 70 34 Q66 23 58 28 Q52 19 46 28 Q38 21 34 32 Q28 27 20 40Z" fill="#6B3FB5" stroke="#4E2A8C" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M51 13 L45 4 L53 5 L48 -3" stroke="#6B3FB5" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    case 'asco': // Brote: coleta alta con lazo de hoja, ojos entrecerrados, chaqueta menta
+      return `<path d="M62 14 Q88 2 92 24 Q94 44 82 54 Q86 34 72 22Z" fill="#1F7A44"/>
+        ${chBody({id,top:'#B5F0C8',legs:'#1F7A44',shoes:'#F4F4F4',deco:`<path d="M40 62 L50 70 L60 62" stroke="#3FAE66" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M50 70 V86" stroke="#3FAE66" stroke-width="1.4"/>`})}
+        ${chHead(id)}${chEye(id,39,45)}${chEye(id,61,45)}
+        <path d="M29 33 H49 V42 Q40 38.5 29 42Z M51 33 H71 V42 Q60 38.5 51 42Z" fill="${GRAD[id][1]}"/>
+        <path d="M29.5 42 Q40 38.5 48.5 42 M51.5 42 Q60 38.5 70.5 42" stroke="${D}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path d="M29 42 l-3.5 -1.5 M30 40 l-2.5 -3 M71 42 l3.5 -1.5 M70 40 l2.5 -3" stroke="${D}" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M31 32 Q38 26 46 31" ${st}/><path d="M54 34 L69 32" ${st}/>${BLUSH}
+        <path d="M43 60 Q47 57 50 60 Q54 63 58 58" ${st}/><path d="M50 60 Q51 66 55.5 63.5 Q54.5 61 53 61" fill="#ff7b8a" stroke="${D}" stroke-width="1.3"/>
+        <path d="M20 42 Q18 13 50 12 Q82 13 80 40 Q66 22 44 28 Q30 31 20 42Z" fill="#2E9A52" stroke="#1F7A44" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M64 15 C62 6 70 2 77 3 C77 10 72 15 64 15Z" fill="#8FE36B" stroke="#3FAE66" stroke-width="1"/>`;
   }
 }
+
 const svgCache = {};
 function charSVG(id, cls=''){
   if(!svgCache[id]) svgCache[id] = charInner(id);
