@@ -27,8 +27,6 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg)}
 html.ios-pwa,html.ios-pwa body{position:fixed;inset:0;width:100%}
-/* En iPhone la franja de abajo (fuera de la app) toma el color del fondo de html: la pintamos del color de la barra */
-html.ios-pwa{background:var(--panel)}
 /* Reglas de "pantalla de app": sin zoom de pellizco ni doble toque, sin rebote, sin seleccionar texto */
 *{touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent}
 body{
@@ -306,7 +304,7 @@ table.ptable{width:100%;border-collapse:collapse;background:#fff;color:#222;bord
 footer{text-align:center;color:var(--muted);font-size:.78rem;padding:10px 16px 20px;line-height:1.5}
 
 /* Nav */
-#tabs{flex:none;z-index:30;display:flex;gap:4px;background:rgba(33,26,82,.97);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:6px 8px max(10px,env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(0,0,0,.35);width:100%;margin:0}
+#tabs{flex:none;z-index:30;display:flex;gap:4px;background:rgba(20,16,52,.97);border:0;border-top:1px solid var(--line);border-radius:0;padding:6px 8px max(6px,calc(env(safe-area-inset-bottom) - var(--gap-b,0px)));box-shadow:0 -6px 24px rgba(0,0,0,.25);width:100%;margin:0}
 #tabs button{flex:1;border:0;background:none;border-radius:16px;padding:7px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--muted);font-weight:800;font-size:.72rem}
 #tabs button .ti{font-size:2.1rem;line-height:1.1}
 #tabs button.on{color:var(--ink)}
@@ -573,8 +571,10 @@ input[type=text]:focus{border-color:var(--gold)}
 "use strict";
 /* ============ Datos base ============ */
 const KEY = 'mundoInterior.v1';
-const APP_VERSION = '1.5.7';   // súbela junto con VERSION en sw.js
+const APP_VERSION = '1.5.8';   // súbela junto con VERSION en sw.js
 const CHANGELOG = [
+  {v:'1.5.8', date:'22 dic 2026', items:[
+    ['📱','Barra de abajo hasta el borde','La barra tiene el mismo color que el fondo y se une con el borde inferior del iPhone, como al principio.']]},
   {v:'1.5.7', date:'22 dic 2026', items:[
     ['🔎','Iconos de la barra más grandes','Los iconos de Hoy, Recuerdos, Misiones y Mi héroe ahora se ven mejor.']]},
   {v:'1.5.6', date:'22 dic 2026', items:[
@@ -918,7 +918,9 @@ function fixViewport(){
   // aunque la ventana de la app sea más baja, y entonces la barra de abajo queda cortada).
   const h=Math.round(window.visualViewport?Math.min(innerHeight,visualViewport.height):innerHeight);
   if(h>200){
-    document.documentElement.style.setProperty('--app-h',h+'px');
+    // iOS deja una franja debajo de la app (color del fondo): la barra es de ese mismo color y ya no necesita
+    // su propio espacio para la barrita de inicio, porque la franja lo cubre.
+    document.documentElement.style.setProperty('--gap-b',Math.max(0,Math.min(80,(screen.height||innerHeight)-innerHeight))+'px');
   }
 }
 const fixSoon=()=>{ fixViewport(); setTimeout(fixViewport,150); setTimeout(fixViewport,500); };
