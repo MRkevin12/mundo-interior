@@ -27,6 +27,8 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg)}
 html.ios-pwa,html.ios-pwa body{position:fixed;inset:0;width:100%}
+/* En iPhone la franja de abajo (fuera de la app) toma el color del fondo de html: la pintamos del color de la barra */
+html.ios-pwa{background:var(--panel)}
 /* Reglas de "pantalla de app": sin zoom de pellizco ni doble toque, sin rebote, sin seleccionar texto */
 *{touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent}
 body{
@@ -572,8 +574,10 @@ input[type=text]:focus{border-color:var(--gold)}
 "use strict";
 /* ============ Datos base ============ */
 const KEY = 'mundoInterior.v1';
-const APP_VERSION = '1.5.4';   // súbela junto con VERSION en sw.js
+const APP_VERSION = '1.5.5';   // súbela junto con VERSION en sw.js
 const CHANGELOG = [
+  {v:'1.5.5', date:'22 dic 2026', items:[
+    ['📱','Franja de abajo sin corte en iPhone','El espacio debajo de la barra toma el mismo color que la barra, para que se vea como una sola pieza.']]},
   {v:'1.5.4', date:'22 dic 2026', items:[
     ['📱','Barra de abajo hasta el fondo','La barra ocupa todo el ancho y baja hasta el borde de la pantalla, con su espacio para la barrita del iPhone.']]},
   {v:'1.5.3', date:'22 dic 2026', items:[
