@@ -1,6 +1,6 @@
 /* Mundo Interior · service worker
    Para publicar una actualización: sube la versión aquí Y en APP_VERSION (index.html). */
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 const CACHE = 'mundo-interior-' + VERSION;
 const FONTS = 'mundo-interior-fonts';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
