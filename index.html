@@ -38,7 +38,6 @@ body{
 }
 textarea,input{-webkit-user-select:text;user-select:text}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:100vw}
-html.ios-pwa #app{bottom:auto;height:var(--app-h,100vh)}
 #scroller{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 0 14px}
 #scroller::-webkit-scrollbar{display:none}
 body::before{
@@ -574,8 +573,10 @@ input[type=text]:focus{border-color:var(--gold)}
 "use strict";
 /* ============ Datos base ============ */
 const KEY = 'mundoInterior.v1';
-const APP_VERSION = '1.5.5';   // súbela junto con VERSION en sw.js
+const APP_VERSION = '1.5.6';   // súbela junto con VERSION en sw.js
 const CHANGELOG = [
+  {v:'1.5.6', date:'22 dic 2026', items:[
+    ['📱','Barra hasta el fondo otra vez','La app vuelve a usar toda la altura de la pantalla en iPhone.']]},
   {v:'1.5.5', date:'22 dic 2026', items:[
     ['📱','Franja de abajo sin corte en iPhone','El espacio debajo de la barra toma el mismo color que la barra, para que se vea como una sola pieza.']]},
   {v:'1.5.4', date:'22 dic 2026', items:[
