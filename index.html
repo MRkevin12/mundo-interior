@@ -158,6 +158,21 @@ textarea:focus{border-color:var(--gold)}
 .empty{color:var(--muted);text-align:center;padding:24px 10px}
 .empty .big{font-size:2.6rem;display:block;margin-bottom:6px}
 
+/* Calendario */
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.cal-head h2{text-align:center;flex:1}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-wd{text-align:center;font-size:.72rem;font-weight:800;color:var(--muted);padding:2px 0 4px}
+.cal-day{aspect-ratio:1/1.08;border-radius:12px;background:var(--panel2);border:2px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:0;font-weight:800;font-size:.76rem;color:var(--ink);font-family:inherit}
+.cal-day.empty{background:none;border:0;cursor:default}
+.cal-day.today{border-color:var(--gold)}
+.cal-day.future{opacity:.3;cursor:default}
+.cal-day .o{width:56%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 9px var(--glow),inset -2px -3px 5px rgba(0,0,0,.25)}
+.cal-day .o.none{background:rgba(255,255,255,.07);box-shadow:none}
+.cal-legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:12px;font-size:.74rem;font-weight:800;color:var(--muted)}
+.cal-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.cal-sum{margin-top:10px;font-size:.88rem;line-height:1.4}
+
 /* Paper-like table */
 .tbl-scroll{border-radius:16px}
 table.ptable{width:100%;border-collapse:collapse;background:#fff;color:#222;border-radius:16px;overflow:hidden}
@@ -345,8 +360,10 @@ input[type=text]:focus{border-color:var(--gold)}
 "use strict";
 /* ============ Datos base ============ */
 const KEY = 'mundoInterior.v1';
-const APP_VERSION = '1.2.1';   // súbela junto con VERSION en sw.js
+const APP_VERSION = '1.3.0';   // súbela junto con VERSION en sw.js
 const CHANGELOG = [
+  {v:'1.3.0', date:'22 dic 2026', items:[
+    ['📅','Calendario mensual','En Recuerdos ahora ves cada mes con los colores de tus emociones. Toca un día para verlo o registrarlo, y cambia de mes con las flechas.']]},
   {v:'1.2.1', date:'22 dic 2026', items:[
     ['📱','Tabla completa en el celular','La tabla de emociones ahora cabe entera en pantalla vertical, sin deslizar hacia los lados.']]},
   {v:'1.2.0', date:'22 dic 2026', items:[
@@ -756,11 +773,36 @@ function orbStyle(d){
   }
   return `background:${bg};--glow:${glow}99`;
 }
+let calMonth = dkey().slice(0,7);
+function calendarHTML(){
+  const [y,m]=calMonth.split('-').map(Number);
+  const dim=new Date(y,m,0).getDate(), lead=(new Date(y,m-1,1).getDay()+6)%7;
+  const today=dkey(), curM=today.slice(0,7);
+  const cnt={}; EMO.forEach(e=>cnt[e.id]=0);
+  let cells='', recorded=0;
+  for(let i=0;i<lead;i++) cells+='<div class="cal-day empty"></div>';
+  for(let d=1;d<=dim;d++){
+    const k=`${calMonth}-${String(d).padStart(2,'0')}`, day=S.days[k], rec=hasRec(k), fut=k>today;
+    if(rec){recorded++; for(const [id,v] of Object.entries(day.e)) if(v>0) cnt[id]++;}
+    const names=rec?EMO.filter(e=>day.e[e.id]>0).map(e=>e.name).join(', '):'sin registro';
+    cells+=`<button class="cal-day${k===today?' today':''}${fut?' future':''}" data-k="${k}" ${fut?'disabled':''} aria-label="${d}: ${names}">${d}<span class="o${rec?'':' none'}" ${rec?`style="${orbStyle(day)}"`:''}></span></button>`;
+  }
+  const top=EMO.filter(e=>cnt[e.id]>0).sort((a,b)=>cnt[b.id]-cnt[a.id])[0];
+  const label=cap(new Date(y,m-1,1).toLocaleDateString('es',{month:'long',year:'numeric'}));
+  return `<div class="card">
+    <div class="cal-head"><button class="iconbtn" id="calPrev" aria-label="Mes anterior">‹</button><h2>📅 ${label}</h2><button class="iconbtn" id="calNext" aria-label="Mes siguiente" ${calMonth>=curM?'disabled':''}>›</button></div>
+    <div class="cal-grid">${['L','M','M','J','V','S','D'].map(w=>`<div class="cal-wd">${w}</div>`).join('')}${cells}</div>
+    <div class="cal-legend">${EMO.map(e=>`<span><i style="background:${e.color}"></i>${e.name}</span>`).join('')}</div>
+    <p class="cal-sum">${recorded?`Registraste <b>${recorded}</b> ${recorded===1?'día':'días'} este mes. Emoción más frecuente: <b style="color:${top.color}">${top.name}</b> (${cnt[top.id]} ${cnt[top.id]===1?'día':'días'}).`:'Aún no hay días registrados en este mes.'}</p>
+    <p class="hint" style="margin:6px 0 0">Toca un día para ver o completar su registro. Los colores muestran las emociones de ese día.</p>
+  </div>`;
+}
 function renderRecuerdos(){
   const keys=Object.keys(S.days).filter(hasRec).sort().reverse();
   const today=dkey();
   const rows=[]; for(let i=0;i<14;i++) rows.push(addDays(today,-i));
   $('#view-recuerdos').innerHTML=`
+    ${calendarHTML()}
     <div class="card">
       <h2>🔮 Estante de recuerdos</h2>
       <p class="hint">Cada día que registras se convierte en un orbe con los colores de lo que sentiste. Tócalo para recordarlo.</p>
@@ -778,6 +820,9 @@ function renderRecuerdos(){
       <div class="tbl-scroll">${tableHTML(rows)}</div>
     </div>`;
   $('#view-recuerdos').querySelectorAll('.orb-wrap').forEach(b=>b.onclick=()=>openDay(b.dataset.k));
+  $('#view-recuerdos').querySelectorAll('.cal-day[data-k]').forEach(b=>b.onclick=()=>openDay(b.dataset.k));
+  const shiftMonth=n=>{const [y,m]=calMonth.split('-').map(Number); const d=new Date(y,m-1+n,1); calMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); renderRecuerdos();};
+  $('#calPrev').onclick=()=>shiftMonth(-1); $('#calNext').onclick=()=>shiftMonth(1);
   $('#view-recuerdos').querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{barRange=+b.dataset.r;renderRecuerdos();});
   renderBars();
 }
@@ -795,12 +840,12 @@ function renderBars(){
 }
 function openDay(k){
   const d=getDay(k); const on=EMO.filter(e=>d.e[e.id]>0);
-  openModal(`<div class="orb big" style="${orbStyle(d)}"></div>
+  openModal(`${on.length?`<div class="orb big" style="${orbStyle(d)}"></div>`:''}
     <h2 class="center">${cap(fmtLong(k))}</h2>
     <div class="tips">${on.map(e=>`<div class="tip" style="--c:${e.color}">${charSVG(e.id)}<div><p><b>${e.name}</b> · ${INT[d.e[e.id]]}</p></div></div>`).join('')}</div>
-    ${d.note.trim()?`<div class="card" style="margin:12px 0 0;white-space:pre-wrap">${esc(d.note)}</div>`:'<p class="hint" style="margin-top:12px">No escribiste en el diario este día.</p>'}
+    ${!on.length&&!d.note.trim()?'<p class="hint center" style="margin-top:12px">Sin registro este día.</p>':d.note.trim()?`<div class="card" style="margin:12px 0 0;white-space:pre-wrap">${esc(d.note)}</div>`:'<p class="hint" style="margin-top:12px">No escribiste en el diario este día.</p>'}
     ${d.skills.length?`<p class="hint" style="margin-top:10px">Habilidades usadas: ${d.skills.map(id=>SKILLS.find(s=>s.id===id).icon+' '+SKILLS.find(s=>s.id===id).name).join(', ')}</p>`:''}
-    <div class="modal-actions"><button class="btn ghost" data-close>Cerrar</button><button class="btn" id="editDay">Editar este día</button></div>`);
+    <div class="modal-actions"><button class="btn ghost" data-close>Cerrar</button><button class="btn" id="editDay">${on.length||d.note.trim()?'Editar este día':'Registrar este día'}</button></div>`);
   $('#editDay').onclick=()=>{curDate=k; closeModal(); showTab('hoy');};
 }
 
