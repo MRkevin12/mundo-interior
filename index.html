@@ -305,7 +305,7 @@ table.ptable{width:100%;border-collapse:collapse;background:#fff;color:#222;bord
 footer{text-align:center;color:var(--muted);font-size:.78rem;padding:10px 16px 20px;line-height:1.5}
 
 /* Nav */
-#tabs{flex:none;z-index:30;display:flex;gap:4px;background:rgba(33,26,82,.96);border:1px solid var(--line);border-radius:22px;padding:6px;box-shadow:0 -6px 30px rgba(0,0,0,.35);width:min(460px,calc(100% - 24px));margin:6px auto max(10px,env(safe-area-inset-bottom))}
+#tabs{flex:none;z-index:30;display:flex;gap:4px;background:rgba(33,26,82,.96);border:1px solid var(--line);border-radius:22px;padding:6px;box-shadow:0 -6px 30px rgba(0,0,0,.35);width:min(460px,calc(100% - 24px));margin:6px auto max(10px,calc(env(safe-area-inset-bottom) - var(--gap-b,0px)))}
 #tabs button{flex:1;border:0;background:none;border-radius:16px;padding:7px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--muted);font-weight:800;font-size:.72rem}
 #tabs button .ti{font-size:1.35rem;line-height:1.1}
 #tabs button.on{color:var(--ink)}
@@ -572,8 +572,10 @@ input[type=text]:focus{border-color:var(--gold)}
 "use strict";
 /* ============ Datos base ============ */
 const KEY = 'mundoInterior.v1';
-const APP_VERSION = '1.5.2';   // súbela junto con VERSION en sw.js
+const APP_VERSION = '1.5.3';   // súbela junto con VERSION en sw.js
 const CHANGELOG = [
+  {v:'1.5.3', date:'22 dic 2026', items:[
+    ['📱','Barra de abajo más abajo','La barra de pestañas usa mejor el borde inferior del iPhone.']]},
   {v:'1.5.2', date:'22 dic 2026', items:[
     ['📱','Barra de abajo completa en iPhone','Corregimos la altura de la app para que la barra de pestañas no se corte al abrirla.']]},
   {v:'1.5.1', date:'22 dic 2026', items:[
@@ -905,7 +907,11 @@ function fixViewport(){
   // La altura visible real: nunca un máximo de medidas (documentElement.clientHeight puede ser la pantalla completa
   // aunque la ventana de la app sea más baja, y entonces la barra de abajo queda cortada).
   const h=Math.round(window.visualViewport?Math.min(innerHeight,visualViewport.height):innerHeight);
-  if(h>200) document.documentElement.style.setProperty('--app-h',h+'px');
+  if(h>200){
+    document.documentElement.style.setProperty('--app-h',h+'px');
+    // espacio que iOS deja sin usar debajo de la app: se resta al margen de la barra
+    document.documentElement.style.setProperty('--gap-b',Math.max(0,Math.min(60,(screen.height||h)-h))+'px');
+  }
 }
 const fixSoon=()=>{ fixViewport(); setTimeout(fixViewport,150); setTimeout(fixViewport,500); };
 ['resize','orientationchange','pageshow','focus','afterprint'].forEach(t=>addEventListener(t,fixSoon));
