@@ -159,16 +159,17 @@ textarea:focus{border-color:var(--gold)}
 .empty .big{font-size:2.6rem;display:block;margin-bottom:6px}
 
 /* Paper-like table */
-.tbl-scroll{overflow-x:auto;border-radius:16px}
-table.ptable{width:100%;border-collapse:collapse;min-width:520px;background:#fff;color:#222;border-radius:16px;overflow:hidden}
+.tbl-scroll{border-radius:16px}
+table.ptable{width:100%;border-collapse:collapse;background:#fff;color:#222;border-radius:16px;overflow:hidden}
 .ptable th,.ptable td{border:1px solid #2d2d2d33;text-align:center;padding:4px}
 .ptable thead tr:first-child th{background:#FFC000;font-family:'Fredoka';font-size:1.05rem;padding:6px}
 .ptable th.h-dia{background:#fff;font-family:'Fredoka'}
 .ptable th.h-e{font-family:'Fredoka';font-weight:600;padding:6px 2px}
-.ptable td.dia{background:#FFC000;font-weight:800;font-size:.8rem;text-transform:capitalize;white-space:nowrap;padding:4px 8px}
+.ptable td.dia{background:#FFC000;font-weight:800;font-size:.8rem;line-height:1.2;text-transform:capitalize;white-space:nowrap;padding:4px 6px}
 .ptable td svg{width:36px;height:36px;display:block;margin:auto}
 .ptable td svg.off{filter:grayscale(1);opacity:.22}
 .ptable .int{font-size:.62rem;font-weight:800;color:#555;line-height:1.1;margin-top:2px}
+.ptable .int-d{display:none;color:#333;font-size:.8rem;letter-spacing:1px;line-height:1}
 
 /* Bars */
 .seg{display:inline-flex;background:var(--panel2);border-radius:12px;padding:3px;gap:2px}
@@ -277,6 +278,18 @@ input[type=text]:focus{border-color:var(--gold)}
 .confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:70;pointer-events:none;border-radius:3px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 
+@media (max-width:480px){
+  .wrap{padding:0 12px}
+  .card{padding:16px}
+  .ptable th,.ptable td{padding:3px 1px}
+  .ptable thead tr:first-child th{font-size:.95rem;padding:5px}
+  .ptable th.h-dia{font-size:.9rem;padding:6px 2px}
+  .ptable th.h-e{font-size:.6rem;line-height:1.1;padding:5px 1px;letter-spacing:-.2px}
+  .ptable td.dia{font-size:.66rem;padding:3px 3px}
+  .ptable td svg{width:30px;height:30px}
+  .ptable .int-t{display:none}
+  .ptable .int-d{display:block}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
 
 #print-area{display:none}
@@ -332,8 +345,10 @@ input[type=text]:focus{border-color:var(--gold)}
 "use strict";
 /* ============ Datos base ============ */
 const KEY = 'mundoInterior.v1';
-const APP_VERSION = '1.2.0';   // súbela junto con VERSION en sw.js
+const APP_VERSION = '1.2.1';   // súbela junto con VERSION en sw.js
 const CHANGELOG = [
+  {v:'1.2.1', date:'22 dic 2026', items:[
+    ['📱','Tabla completa en el celular','La tabla de emociones ahora cabe entera en pantalla vertical, sin deslizar hacia los lados.']]},
   {v:'1.2.0', date:'22 dic 2026', items:[
     ['🧸','Personajes estilo chibi','Cabeza grande, ojos enormes y brillantes, mejillas sonrojadas y ropita: Chispa, Gota, Brasa, Temblor y Brote se ven más tiernos que nunca.']]},
   {v:'1.1.0', date:'22 dic 2026', items:[
@@ -488,6 +503,7 @@ function k2d(k){const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d);
 function addDays(k,n){const d=k2d(k);d.setDate(d.getDate()+n);return dkey(d);}
 function fmtLong(k){return k2d(k).toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});}
 function fmtShort(k){return k2d(k).toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'');}
+function fmtCell(k){const d=k2d(k);const wd=cap(d.toLocaleDateString('es',{weekday:'short'}).replace(/\./g,''));const mo=d.toLocaleDateString('es',{month:'short'}).replace(/\./g,'');return `${wd}<br>${d.getDate()} ${mo}`;}
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
 
 /* ============ Estado ============ */
@@ -768,7 +784,7 @@ function renderRecuerdos(){
 function tableHTML(rows, withNote=false){
   return `<table class="ptable"><thead><tr><th></th><th colspan="5">EMOCIONES</th>${withNote?'<th></th>':''}</tr>
     <tr><th class="h-dia">DÍA</th>${EMO.map(e=>`<th class="h-e" style="background:${e.color}">${e.name.toUpperCase()}</th>`).join('')}${withNote?'<th class="h-dia">¿POR QUÉ ESTAS EMOCIONES?</th>':''}</tr></thead>
-    <tbody>${rows.map(k=>{const d=getDay(k); return `<tr><td class="dia">${fmtShort(k)}</td>${EMO.map(e=>{const v=d.e[e.id]||0; return `<td>${charSVG(e.id, v?'':'off')}${v?`<div class="int">${INT[v]}</div>`:''}</td>`;}).join('')}${withNote?`<td class="txt">${esc(d.note||'')}</td>`:''}</tr>`;}).join('')}</tbody></table>`;
+    <tbody>${rows.map(k=>{const d=getDay(k); return `<tr><td class="dia">${fmtCell(k)}</td>${EMO.map(e=>{const v=d.e[e.id]||0; return `<td>${charSVG(e.id, v?'':'off')}${v?`<div class="int"><span class="int-t">${INT[v]}</span><span class="int-d">${'•'.repeat(v)}</span></div>`:''}</td>`;}).join('')}${withNote?`<td class="txt">${esc(d.note||'')}</td>`:''}</tr>`;}).join('')}</tbody></table>`;
 }
 function renderBars(){
   const today=dkey(); const cnt={}; EMO.forEach(e=>cnt[e.id]=0);
