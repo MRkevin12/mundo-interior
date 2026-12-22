@@ -26,6 +26,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg)}
+html.ios-pwa,html.ios-pwa body{position:fixed;inset:0;width:100%}
 /* Reglas de "pantalla de app": sin zoom de pellizco ni doble toque, sin rebote, sin seleccionar texto */
 *{touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent}
 body{
@@ -521,7 +522,7 @@ input[type=text]:focus{border-color:var(--gold)}
 #print-area{display:none}
 @media print{
   body{background:#fff;color:#000;padding:0}
-  html,body{height:auto;overflow:visible}
+  html,body{height:auto;overflow:visible;position:static!important}
   body::before,#app,#hud,main,#tabs,#toasts,#modal,footer,#updateBar{display:none!important}
   #print-area{display:block;color:#000;font-family:'Nunito',sans-serif}
   #print-area *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -571,8 +572,10 @@ input[type=text]:focus{border-color:var(--gold)}
 "use strict";
 /* ============ Datos base ============ */
 const KEY = 'mundoInterior.v1';
-const APP_VERSION = '1.5.1';   // súbela junto con VERSION en sw.js
+const APP_VERSION = '1.5.2';   // súbela junto con VERSION en sw.js
 const CHANGELOG = [
+  {v:'1.5.2', date:'22 dic 2026', items:[
+    ['📱','Barra de abajo completa en iPhone','Corregimos la altura de la app para que la barra de pestañas no se corte al abrirla.']]},
   {v:'1.5.1', date:'22 dic 2026', items:[
     ['📱','Pantalla estable en iPhone','La app ya no se encoge ni deja un hueco abajo al cargar una copia o al cerrar el teclado.'],
     ['💾','Copias más seguras','«Guardar copia» usa el menú de compartir del celular (Guardar en Archivos) y «Cargar copia» revisa el archivo antes de usarlo.'],
@@ -893,17 +896,16 @@ function movePill(anim=true){
 const IS_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const IS_STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 if(IS_IOS&&IS_STANDALONE) document.documentElement.classList.add('ios-pwa');
-const vpMax={};
 function fixViewport(){
   const ae=document.activeElement;
   if(ae&&ae.matches&&ae.matches('textarea,input')) return;   // con el teclado abierto no se toca nada
-  const se=document.scrollingElement||document.documentElement;
-  if(window.scrollY||se.scrollTop||document.body.scrollTop){ window.scrollTo(0,0); se.scrollTop=0; document.body.scrollTop=0; }
+  window.scrollTo(0,0);
+  document.documentElement.scrollTop=0; document.body.scrollTop=0;
   if(!document.documentElement.classList.contains('ios-pwa')) return;
-  const o=innerWidth>innerHeight?'l':'p';
-  const h=Math.max(innerHeight,document.documentElement.clientHeight,window.visualViewport?Math.round(visualViewport.height):0);
-  vpMax[o]=Math.max(vpMax[o]||0,h);
-  document.documentElement.style.setProperty('--app-h',vpMax[o]+'px');
+  // La altura visible real: nunca un máximo de medidas (documentElement.clientHeight puede ser la pantalla completa
+  // aunque la ventana de la app sea más baja, y entonces la barra de abajo queda cortada).
+  const h=Math.round(window.visualViewport?Math.min(innerHeight,visualViewport.height):innerHeight);
+  if(h>200) document.documentElement.style.setProperty('--app-h',h+'px');
 }
 const fixSoon=()=>{ fixViewport(); setTimeout(fixViewport,150); setTimeout(fixViewport,500); };
 ['resize','orientationchange','pageshow','focus','afterprint'].forEach(t=>addEventListener(t,fixSoon));
