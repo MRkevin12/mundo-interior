@@ -35,6 +35,7 @@ body{
 }
 textarea,input{-webkit-user-select:text;user-select:text}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:100vw}
+html.ios-pwa #app{bottom:auto;height:var(--app-h,100vh)}
 #scroller{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 0 14px}
 #scroller::-webkit-scrollbar{display:none}
 body::before{
@@ -91,7 +92,7 @@ button{font:inherit;color:inherit}
 .emo-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 @media (max-width:620px){.emo-grid{grid-template-columns:repeat(3,1fr)}}
 .emo{position:relative;background:var(--panel2);border:2px solid transparent;border-radius:20px;padding:12px 6px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform .15s,border-color .25s,box-shadow .25s,background .25s}
-.emo:hover{transform:translateY(-2px)}
+@media (hover:hover){.emo:hover{transform:translateY(-2px)}}
 .emo:active{transform:scale(.95)}
 .emo .emo-char{width:92px;height:92px;margin:-4px 0 -2px}
 .emo svg{width:100%;height:100%;filter:grayscale(1) brightness(.85);opacity:.45;transition:filter .3s,opacity .3s,transform .3s}
@@ -130,7 +131,7 @@ button{font:inherit;color:inherit}
 /* Diary */
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:6px 12px;font-size:.85rem;font-weight:700;cursor:pointer}
-.chip:hover{background:var(--panel3)}
+@media (hover:hover){.chip:hover{background:var(--panel3)}}
 textarea{width:100%;min-height:130px;resize:vertical;border-radius:16px;border:2px solid var(--line);background:#191345;color:var(--ink);padding:14px;font:inherit;font-size:1rem;line-height:1.5;outline:none;transition:border-color .2s}
 textarea:focus{border-color:var(--gold)}
 .note-meta{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);font-weight:700;margin-top:6px}
@@ -141,7 +142,7 @@ textarea:focus{border-color:var(--gold)}
 .skills{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 @media (max-width:560px){.skills{grid-template-columns:1fr}}
 .skill{text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:18px;padding:14px;cursor:pointer;display:flex;gap:12px;align-items:center;transition:background .2s}
-.skill:hover{background:var(--panel3)}
+@media (hover:hover){.skill:hover{background:var(--panel3)}}
 .skill .ico{font-size:1.9rem}
 .skill b{font-family:'Fredoka';font-weight:600;display:block}
 .skill span{font-size:.8rem;color:var(--muted)}
@@ -153,7 +154,7 @@ textarea:focus{border-color:var(--gold)}
 .orb-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;cursor:pointer;padding:4px}
 .orb{width:60px;height:60px;border-radius:50%;position:relative;box-shadow:0 0 22px var(--glow),inset -6px -9px 16px rgba(0,0,0,.28);transition:transform .2s}
 .orb::after{content:"";position:absolute;left:14%;top:12%;width:34%;height:26%;border-radius:50%;background:rgba(255,255,255,.55);filter:blur(2px)}
-.orb-wrap:hover .orb{transform:scale(1.08) rotate(-6deg)}
+@media (hover:hover){.orb-wrap:hover .orb{transform:scale(1.08) rotate(-6deg)}}
 .orb-date{font-size:.74rem;font-weight:800;color:var(--muted);text-transform:capitalize}
 .orb.big{width:92px;height:92px;margin:0 auto 10px}
 .empty{color:var(--muted);text-align:center;padding:24px 10px}
@@ -417,7 +418,7 @@ input[type=text]:focus{border-color:var(--gold)}
 @keyframes bigIcon{0%,100%{transform:scale(1)}40%{transform:scale(1.9) rotate(-10deg);filter:drop-shadow(0 0 14px #ffc83d)}}
 @keyframes unlock{0%{transform:rotate(0) scale(1)}25%{transform:rotate(-22deg) scale(1.5)}50%{transform:rotate(16deg) scale(1.5)}100%{transform:translateY(-16px) scale(.3);opacity:0}}
 .bpop-wrap{position:fixed;inset:0;z-index:90;display:grid;place-items:center;pointer-events:none}
-.bpop{position:relative;text-align:center;pointer-events:auto;padding:28px 40px 22px;border-radius:30px;background:rgba(43,35,105,.97);border:2px solid #ffc83d;box-shadow:0 0 70px rgba(255,200,61,.55),0 20px 60px rgba(0,0,0,.5);animation:bpIn .6s cubic-bezier(.3,1.5,.5,1) both,bpOut .4s ease 2.35s forwards}
+.bpop{position:relative;text-align:center;pointer-events:none;padding:28px 40px 22px;border-radius:30px;background:rgba(43,35,105,.97);border:2px solid #ffc83d;box-shadow:0 0 70px rgba(255,200,61,.55),0 20px 60px rgba(0,0,0,.5);animation:bpIn .6s cubic-bezier(.3,1.5,.5,1) both,bpOut .4s ease 2.35s forwards}
 .bpop .rays{position:absolute;left:50%;top:60px;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;background:repeating-conic-gradient(rgba(255,210,63,.4) 0 10deg,transparent 10deg 20deg);-webkit-mask-image:radial-gradient(circle,#000 18%,transparent 68%);mask-image:radial-gradient(circle,#000 18%,transparent 68%);animation:spin 7s linear infinite;z-index:-1}
 .bpop .bigi{display:block;font-size:4.8rem;line-height:1.1;animation:bigSpin 1.1s cubic-bezier(.3,1.4,.5,1) both}
 .bpop .bp-l{font-size:.78rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:800;margin-top:8px}
@@ -570,8 +571,12 @@ input[type=text]:focus{border-color:var(--gold)}
 "use strict";
 /* ============ Datos base ============ */
 const KEY = 'mundoInterior.v1';
-const APP_VERSION = '1.5.0';   // súbela junto con VERSION en sw.js
+const APP_VERSION = '1.5.1';   // súbela junto con VERSION en sw.js
 const CHANGELOG = [
+  {v:'1.5.1', date:'22 dic 2026', items:[
+    ['📱','Pantalla estable en iPhone','La app ya no se encoge ni deja un hueco abajo al cargar una copia o al cerrar el teclado.'],
+    ['💾','Copias más seguras','«Guardar copia» usa el menú de compartir del celular (Guardar en Archivos) y «Cargar copia» revisa el archivo antes de usarlo.'],
+    ['🛠️','Arreglos','El aviso de nivel ya no se repite, la app no se recarga sola la primera vez y las tarjetas no se quedan levantadas al tocarlas.']]},
   {v:'1.5.0', date:'22 dic 2026', items:[
     ['🏅','Logros con premio','Al desbloquear uno aparece en grande, gira y brilla. Las tarjetas se voltean y el candado se abre.'],
     ['⚡','XP que sube','Las chispas de experiencia vuelan hasta tu barra, que se llena con un destello. La racha 🔥 crece y se apaga si se pierde.'],
@@ -826,8 +831,11 @@ function nextBadge(){
   document.body.appendChild(box);
   const card=box.firstChild; sparkBurst(card,'50%','66px',['✨','⭐','💛','🌟'],12,115);
   try{ if(navigator.vibrate) navigator.vibrate([18,40,18]); }catch(e){}
-  let done=false; const end=()=>{ if(done) return; done=true; box.remove(); nextBadge(); };
-  card.onclick=end; setTimeout(end,2800);
+  let done=false; const onDown=()=>end();
+  const end=()=>{ if(done) return; done=true; document.removeEventListener('pointerdown',onDown,true); box.remove(); nextBadge(); };
+  // no bloquea: cualquier toque lo cierra y llega igual al botón de abajo
+  setTimeout(()=>{ if(!done) document.addEventListener('pointerdown',onDown,true); },300);
+  setTimeout(end, badgeQ.length?2000:2800);
 }
 function xpFly(n){
   const bar=$('#hudInner .xpbar');
@@ -881,6 +889,31 @@ function movePill(anim=true){
   if(instant){ void p.offsetWidth; p.style.transition=''; p._ready=true; }
 }
 
+/* ============ Pantalla estable en iPhone ============ */
+const IS_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const IS_STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+if(IS_IOS&&IS_STANDALONE) document.documentElement.classList.add('ios-pwa');
+const vpMax={};
+function fixViewport(){
+  const ae=document.activeElement;
+  if(ae&&ae.matches&&ae.matches('textarea,input')) return;   // con el teclado abierto no se toca nada
+  const se=document.scrollingElement||document.documentElement;
+  if(window.scrollY||se.scrollTop||document.body.scrollTop){ window.scrollTo(0,0); se.scrollTop=0; document.body.scrollTop=0; }
+  if(!document.documentElement.classList.contains('ios-pwa')) return;
+  const o=innerWidth>innerHeight?'l':'p';
+  const h=Math.max(innerHeight,document.documentElement.clientHeight,window.visualViewport?Math.round(visualViewport.height):0);
+  vpMax[o]=Math.max(vpMax[o]||0,h);
+  document.documentElement.style.setProperty('--app-h',vpMax[o]+'px');
+}
+const fixSoon=()=>{ fixViewport(); setTimeout(fixViewport,150); setTimeout(fixViewport,500); };
+['resize','orientationchange','pageshow','focus','afterprint'].forEach(t=>addEventListener(t,fixSoon));
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) fixSoon(); });
+document.addEventListener('focusout',()=>setTimeout(fixSoon,60));
+if(window.visualViewport){
+  visualViewport.addEventListener('resize',fixSoon);
+  visualViewport.addEventListener('scroll',()=>{ const a=document.activeElement; if(!(a&&a.matches&&a.matches('textarea,input'))) fixSoon(); });
+}
+
 /* ============ Recompensas ============ */
 function toast(html){
   const t=document.createElement('div'); t.className='toast'; t.innerHTML=html;
@@ -916,12 +949,11 @@ function checkRewards(){
     setTimeout(()=>levelUp(s.level.lvl),400);
   }
   S.lastXP=s.xp;
-  if(s.level.lvl<(S.lastLevel||1)) S.lastLevel=s.level.lvl;
   save(); renderHUD(s);
   return s;
 }
 function levelUp(l){
-  if(badgeBusy||document.querySelector('.bpop-wrap')){ setTimeout(()=>levelUp(l),600); return; }
+  if(badgeBusy||document.querySelector('.bpop-wrap')||!$('#modal').hidden){ setTimeout(()=>levelUp(l),600); return; }
   confetti();
   openModal(`<div class="center lvlup"><span class="big">🏆</span><h2>¡Subiste a nivel ${l}!</h2>
     <div class="lvl-dance">${EMO.map((e,i)=>`<span style="--i:${i}">${charSVG(e.id)}</span>`).join('')}</div>
@@ -1059,9 +1091,10 @@ function renderHoy(){
   $('#prevDay').onclick=()=>{curDate=addDays(curDate,-1);renderHoy();};
   $('#nextDay').onclick=()=>{if(curDate<today){curDate=addDays(curDate,1);renderHoy();}};
   const ta=$('#note'); let tmr;
+  const noteKey=curDate;
   ta.oninput=()=>{
-    const day=ensureDay(curDate); day.note=ta.value; save(); updateNoteMeta();
-    clearTimeout(tmr); tmr=setTimeout(()=>{cleanDay(curDate);save();checkRewards();flashSaved(true);},900);
+    const day=ensureDay(noteKey); day.note=ta.value; save(); updateNoteMeta();
+    clearTimeout(tmr); tmr=setTimeout(()=>{ cleanDay(noteKey); save(); checkRewards(); if(curDate===noteKey) flashSaved(true); },900);
   };
   renderEmoGrid(); renderTips(); renderSkills(); updateNoteMeta();
 }
@@ -1266,7 +1299,7 @@ function openDay(k){
     <h2 class="center">${cap(fmtLong(k))}</h2>
     <div class="tips">${on.map(e=>`<div class="tip" style="--c:${e.color}">${charSVG(e.id)}<div><p><b>${e.name}</b> · ${INT[d.e[e.id]]}</p></div></div>`).join('')}</div>
     ${!on.length&&!d.note.trim()?'<p class="hint center" style="margin-top:12px">Sin registro este día.</p>':d.note.trim()?`<div class="card" style="margin:12px 0 0;white-space:pre-wrap">${esc(d.note)}</div>`:'<p class="hint" style="margin-top:12px">No escribiste en el diario este día.</p>'}
-    ${d.skills.length?`<p class="hint" style="margin-top:10px">Habilidades usadas: ${d.skills.map(id=>SKILLS.find(s=>s.id===id).icon+' '+SKILLS.find(s=>s.id===id).name).join(', ')}</p>`:''}
+    ${d.skills.length?`<p class="hint" style="margin-top:10px">Habilidades usadas: ${d.skills.map(id=>SKILLS.find(s=>s.id===id)).filter(Boolean).map(x=>x.icon+' '+x.name).join(', ')}</p>`:''}
     <div class="modal-actions"><button class="btn ghost" data-close>Cerrar</button><button class="btn" id="editDay">${on.length||d.note.trim()?'Editar este día':'Registrar este día'}</button></div>`);
   $('#editDay').onclick=()=>{curDate=k; closeModal(); showTab('hoy');};
 }
@@ -1366,29 +1399,63 @@ function renderHeroe(){
   $('#resetBtn').onclick=()=>{
     openModal(`<h2>¿Borrar todo?</h2><p>Se eliminarán tu héroe, tus recuerdos y tus logros de este dispositivo. Esto no se puede deshacer.</p>
       <div class="modal-actions"><button class="btn ghost" data-close>Cancelar</button><button class="btn danger" id="confirmReset">Sí, borrar todo</button></div>`);
-    $('#confirmReset').onclick=()=>{localStorage.removeItem(KEY); S=load(); curDate=dkey(); closeModal(); showTab('hoy'); renderHUD(); onboarding(false);};
+    $('#confirmReset').onclick=()=>{ localStorage.removeItem(KEY); S=load(); S.version=APP_VERSION; animState(); resetHudAnim(); curDate=dkey(); calMonth=dkey().slice(0,7); save(); closeModal(); showTab('hoy'); renderHUD(); onboarding(false); };
   };
 }
-function exportData(){
-  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`mundo-interior-${dkey()}.json`;
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-  toast('💾 Copia guardada');
+function resetHudAnim(){ hudShown=null; hudStreak=null; streakAnim=null; hudHold=false; }
+async function exportData(){
+  const name=`mundo-interior-${dkey()}.json`, json=JSON.stringify(S,null,2);
+  const download=()=>{
+    const blob=new Blob([json],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+    toast('💾 Copia guardada');
+  };
+  // En el celular se usa el menú de compartir («Guardar en Archivos»), que funciona en la app instalada
+  let file=null; try{ file=new File([json],name,{type:'application/json'}); }catch(e){}
+  if(file&&navigator.canShare&&matchMedia('(pointer:coarse)').matches&&navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file],title:'Copia de Mundo Interior'}); toast('💾 Copia lista'); }
+    catch(e){ if(!e||e.name!=='AbortError') download(); }
+    fixSoon(); return;
+  }
+  download();
+}
+function sanitizeData(data){
+  if(!data||typeof data!=='object'||!data.days||typeof data.days!=='object'||Array.isArray(data.days)) return null;
+  const ids=EMO.map(e=>e.id), sk=SKILLS.map(x=>x.id), days={};
+  for(const [k,d] of Object.entries(data.days)){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||isNaN(k2d(k))||!d||typeof d!=='object') continue;
+    const e={};
+    if(d.e&&typeof d.e==='object') for(const id of ids){ const v=Math.round(Number(d.e[id])); if(v>=1&&v<=3) e[id]=v; }
+    const note=typeof d.note==='string'?d.note.slice(0,5000):'';
+    const skills=Array.isArray(d.skills)?[...new Set(d.skills.filter(x=>sk.includes(x)))]:[];
+    if(Object.keys(e).length||note.trim()||skills.length) days[k]={e,note,skills};
+  }
+  let hero=null;
+  const h=data.hero;
+  if(h&&typeof h==='object'&&typeof h.name==='string'&&h.name.trim())
+    hero={name:h.name.trim().slice(0,24), avatar:AVATARS.includes(h.avatar)?h.avatar:AVATARS[0], createdAt:typeof h.createdAt==='string'?h.createdAt:dkey()};
+  return {days,hero};
 }
 $('#importFile').onchange=async e=>{
+  fixSoon();
   const f=e.target.files[0]; e.target.value=''; if(!f) return;
-  try{
-    const data=JSON.parse(await f.text());
-    if(!data || typeof data.days!=='object') throw 0;
-    openModal(`<h2>¿Cargar esta copia?</h2><p>Reemplazará los datos actuales de este dispositivo (${Object.keys(data.days).length} días en la copia).</p>
-      <div class="modal-actions"><button class="btn ghost" data-close>Cancelar</button><button class="btn" id="confirmImport">Cargar</button></div>`);
-    $('#confirmImport').onclick=()=>{
-      S={hero:data.hero||S.hero, days:data.days, seenBadges:Array.isArray(data.seenBadges)?data.seenBadges:[], lastXP:0, lastLevel:1, version:APP_VERSION};
-      for(const d of Object.values(S.days)){d.e=d.e||{}; d.note=d.note||''; d.skills=Array.isArray(d.skills)?d.skills:[];}
-      const s=stats(); S.lastXP=s.xp; S.lastLevel=s.level.lvl; S.seenBadges=s.badges.slice();
-      save(); closeModal(); renderHUD(); showTab(curTab); toast('📂 Copia cargada');
-    };
-  }catch(err){toast('⚠️ Ese archivo no es una copia válida');}
+  let clean=null;
+  try{ clean=sanitizeData(JSON.parse(await f.text())); }catch(err){}
+  if(!clean){ toast('⚠️ Ese archivo no es una copia válida'); return; }
+  const n=Object.keys(clean.days).length;
+  openModal(`<h2>¿Cargar esta copia?</h2><p>Reemplazará los datos actuales de este dispositivo (${n} ${n===1?'día':'días'} en la copia${clean.hero?`, héroe <b>${esc(clean.hero.name)}</b>`:''}).</p>
+    <div class="modal-actions"><button class="btn ghost" data-close>Cancelar</button><button class="btn" id="confirmImport">Cargar</button></div>`);
+  $('#confirmImport').onclick=()=>{
+    S={hero:clean.hero||S.hero, days:clean.days, seenBadges:[], lastXP:0, lastLevel:1, version:APP_VERSION};
+    const s=stats();
+    S.lastXP=s.xp; S.lastLevel=s.level.lvl; S.seenBadges=s.badges.slice(); S.flipped=s.badges.slice();
+    S.calSeen=Object.keys(S.days).filter(hasRec); S.qdone={d:dkey(),ids:[]}; S.streakSeen=s.streak;
+    resetHudAnim(); curDate=dkey(); calMonth=dkey().slice(0,7);
+    save(); closeModal(); renderHUD(); showTab(curTab); toast('📂 Copia cargada');
+    if(!S.hero) onboarding(false);
+    fixSoon();
+  };
 };
 function printSummary(){
   const keys=Object.keys(S.days).filter(k=>hasRec(k)||S.days[k].note.trim()).sort().slice(-31);
@@ -1466,8 +1533,9 @@ function initUpdates(){
   $('#updateNow').onclick=applyUpdate;
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault(); installEvt=e; if(curTab==='heroe') renderHeroe();});
   if(!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
-  let reloading=false;
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(reloading) return; reloading=true; location.reload(); });
+  let reloading=false; const hadController=!!navigator.serviceWorker.controller;
+  // Solo recarga cuando se cambia de una versión a otra (no en la primera instalación)
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(reloading||!hadController) return; reloading=true; location.reload(); });
   navigator.serviceWorker.register('sw.js').then(reg=>{
     swReg=reg;
     if(reg.waiting && navigator.serviceWorker.controller) offerUpdate(reg.waiting);
@@ -1519,6 +1587,7 @@ function onboarding(editing){
   if(S.lastXP===undefined || S.lastXP>s.xp) S.lastXP=s.xp;
   if(!S.seenBadges) S.seenBadges=[];
   animState();
+  fixViewport();
   installGradients();
   showSplash();
   const seenVersion=S.version; S.version=APP_VERSION;
